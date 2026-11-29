@@ -65,20 +65,20 @@
     }
   </fieldset>
 
-  <p class="note">
-    <app-icon name="info" />
-    <span>
-      Ne doublez pas vous-même les points : si la personne qui termine la manche n'a pas strictement
-      le plus petit score, l'application double ses points automatiquement.
-    </span>
-  </p>
-
   @if (doublingNote(); as note) {
     <p class="note" id="doubled-note">
       <app-icon name="info" />
       <span>
         Doublement automatique : les points de {{ note.name }} seront doublés ({{ note.points }} →
         {{ note.doubledPoints }}).
+      </span>
+    </p>
+  } @else {
+    <p class="note">
+      <app-icon name="info" />
+      <span>
+        Ne doublez pas vous-même les points : si la personne qui termine la manche n'a pas
+        strictement le plus petit score, l'application double ses points automatiquement.
       </span>
     </p>
   }
