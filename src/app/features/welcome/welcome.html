@@ -27,10 +27,7 @@
         </button>
       }
       @case ('finished') {
-        <a class="btn btn--primary" routerLink="/classement">
-          <app-icon name="trophy" />Voir le classement
-        </a>
-        <button type="button" class="btn btn--secondary" (click)="start()">
+        <button type="button" class="btn btn--primary" (click)="start()">
           <app-icon name="plus" />Nouvelle partie
         </button>
       }
@@ -69,7 +66,7 @@
 </section>
 
 <app-modal-dialog title="Commencer une nouvelle partie ?" [(open)]="confirmOpen">
-  <p>La partie en cours et toutes ses manches seront effacées.</p>
+  <p>La partie actuelle et toutes ses manches seront effacées.</p>
   <div class="actions">
     <button type="button" class="btn btn--outline" (click)="confirmOpen.set(false)">Annuler</button>
     <button type="button" class="btn btn--primary" (click)="startNewGame()">

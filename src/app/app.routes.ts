@@ -1,5 +1,10 @@
 import { Routes } from '@angular/router';
-import { canLeaveGame, canMatchGame, canMatchRanking } from './core/guards/game.guards';
+import {
+  canLeaveGame,
+  canLeavePlayers,
+  canMatchGame,
+  canMatchRanking,
+} from './core/guards/game.guards';
 
 export const routes: Routes = [
   {
@@ -20,6 +25,7 @@ export const routes: Routes = [
   {
     path: 'joueurs',
     title: 'Joueurs · Compteur Skyjo',
+    canDeactivate: [canLeavePlayers],
     loadComponent: () => import('./features/players/players').then((m) => m.Players),
   },
   {

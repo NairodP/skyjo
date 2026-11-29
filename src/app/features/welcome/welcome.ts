@@ -17,9 +17,9 @@ export class Welcome {
   protected readonly status = this.state.status;
   protected readonly confirmOpen = signal(false);
 
-  // Une partie en cours est effacée uniquement après confirmation.
+  // Une partie engagée (en cours ou terminée) est effacée uniquement après confirmation.
   protected start(): void {
-    if (this.status() === 'playing') {
+    if (this.status() !== 'setup') {
       this.confirmOpen.set(true);
       return;
     }

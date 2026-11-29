@@ -12,7 +12,7 @@ import {
 } from '@angular/router';
 import { GameStateService } from '../services/game-state.service';
 import { LeaveGameConfirmService } from '../services/leave-game-confirm.service';
-import { canLeaveGame, canMatchGame, canMatchRanking } from './game.guards';
+import { canLeaveGame, canLeavePlayers, canMatchGame, canMatchRanking } from './game.guards';
 
 describe('game guards', () => {
   const route = {} as Route;
@@ -58,9 +58,9 @@ describe('game guards', () => {
   });
 
   describe('sortie de la saisie et du classement', () => {
-    async function leave(url: string): Promise<unknown> {
+    async function leave(url: string, guard: typeof canLeaveGame = canLeaveGame): Promise<unknown> {
       return TestBed.runInInjectionContext(() =>
-        canLeaveGame(
+        guard(
           null,
           {} as ActivatedRouteSnapshot,
           {} as RouterStateSnapshot,
@@ -104,6 +104,39 @@ describe('game guards', () => {
       const confirm = TestBed.inject(LeaveGameConfirmService);
 
       expect(confirm.open()).toBe(true);
+      confirm.answer(true);
+
+      expect(await pending).toBe(true);
+      expect(state.status()).toBe('setup');
+    });
+  });
+
+  describe('sortie de la page joueurs', () => {
+    async function leavePlayers(url: string): Promise<unknown> {
+      return TestBed.runInInjectionContext(() =>
+        canLeavePlayers(
+          null,
+          {} as ActivatedRouteSnapshot,
+          {} as RouterStateSnapshot,
+          { url } as RouterStateSnapshot,
+        ),
+      );
+    }
+
+    it('laisse la partie en cours sans confirmation', async () => {
+      state.startGame(['Léa', 'Tom']);
+
+      expect(await leavePlayers('/')).toBe(true);
+      expect(state.status()).toBe('playing');
+    });
+
+    it('demande confirmation avant de revenir à l’accueil depuis une partie terminée', async () => {
+      finishGame();
+      const pending = leavePlayers('/');
+      const confirm = TestBed.inject(LeaveGameConfirmService);
+
+      expect(confirm.open()).toBe(true);
+      expect(confirm.message()).toBe('Les joueurs enregistrés seront réinitialisés.');
       confirm.answer(true);
 
       expect(await pending).toBe(true);

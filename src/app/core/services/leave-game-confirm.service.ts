@@ -4,10 +4,12 @@ import { Injectable, signal } from '@angular/core';
 @Injectable({ providedIn: 'root' })
 export class LeaveGameConfirmService {
   readonly open = signal(false);
+  readonly message = signal('');
   private pending: ((confirmed: boolean) => void) | null = null;
 
-  ask(): Promise<boolean> {
+  ask(message: string): Promise<boolean> {
     this.answer(false);
+    this.message.set(message);
     this.open.set(true);
     return new Promise((resolve) => {
       this.pending = resolve;

@@ -9,7 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { buildPodium } from '../../core/logic/podium';
 import { GameStateService } from '../../core/services/game-state.service';
 import { Icon } from '../../shared/components/icon/icon';
@@ -31,7 +31,7 @@ const REVEAL_LEAVE_MS = 900;
 
 @Component({
   selector: 'app-ranking',
-  imports: [Icon, WinnerReveal],
+  imports: [Icon, RouterLink, WinnerReveal],
   templateUrl: './ranking.html',
   styleUrl: './ranking.scss',
 })

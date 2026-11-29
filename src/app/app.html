@@ -34,7 +34,7 @@
   [open]="leaveGame.open()"
   (openChange)="leaveGame.answer(false)"
 >
-  <p>La partie actuelle et toutes ses manches seront effacées.</p>
+  <p>{{ leaveGame.message() }}</p>
   <div class="actions">
     <button type="button" class="btn btn--outline" (click)="leaveGame.answer(false)">
       Continuer la partie
