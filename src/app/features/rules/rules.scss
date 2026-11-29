@@ -40,6 +40,68 @@
   text-align: center;
 }
 
+// Effectifs du paquet : une tuile par valeur, lisible sur mobile.
+.deck {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+
+.deck__item {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  text-align: center;
+
+  dt {
+    color: var(--color-heading);
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Cartes spéciales : une ligne par carte, valeur et nombre à gauche, effet à droite.
+.deck--special {
+  grid-template-columns: 1fr;
+}
+
+.deck__item--special {
+  grid-template-columns: 5.5rem 1fr;
+  column-gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3);
+  text-align: left;
+
+  dt {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+  }
+
+  .deck__count {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: center;
+  }
+
+  .deck__effect {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-size: var(--font-size-sm);
+  }
+}
+
 .example__title {
   color: var(--color-heading);
   font-weight: 600;

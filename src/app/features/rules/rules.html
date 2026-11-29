@@ -43,6 +43,30 @@
       </p>
     </li>
     <li class="rule card">
+      <h2 id="rules-deck"><app-icon name="cards" />Le paquet</h2>
+      <p>Le jeu de base compte {{ deckTotal }} cartes :</p>
+      <dl class="deck">
+        @for (entry of deck; track entry.value) {
+          <div class="deck__item">
+            <dt>{{ entry.value }}</dt>
+            <dd>{{ entry.count }} cartes</dd>
+          </div>
+        }
+      </dl>
+      <p>Si votre jeu contient l'extension, {{ extensionTotal }} cartes spéciales s'ajoutent :</p>
+      <dl class="deck deck--special">
+        @for (entry of extension; track entry.value) {
+          <div class="deck__item deck__item--special">
+            <dt>{{ entry.value }}</dt>
+            <dd class="deck__count">
+              {{ entry.count }} {{ entry.count > 1 ? 'cartes' : 'carte' }}
+            </dd>
+            <dd class="deck__effect">{{ entry.effect }}</dd>
+          </div>
+        }
+      </dl>
+    </li>
+    <li class="rule card">
       <h2 id="rules-entry"><app-icon name="check" />Saisie dans l'application</h2>
       <p>
         Pour chaque manche, indiquez qui a terminé la manche, puis le score de chaque joueur, et
