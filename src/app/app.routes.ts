@@ -13,6 +13,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/rules/rules').then((m) => m.Rules),
   },
   {
+    path: 'credits',
+    title: 'Crédits · Compteur Skyjo',
+    loadComponent: () => import('./features/credits/credits').then((m) => m.Credits),
+  },
+  {
     path: 'joueurs',
     title: 'Joueurs · Compteur Skyjo',
     loadComponent: () => import('./features/players/players').then((m) => m.Players),

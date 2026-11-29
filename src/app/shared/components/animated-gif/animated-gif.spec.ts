@@ -6,7 +6,8 @@ const gif: RankingGif = {
   src: 'gifs/test.gif',
   still: 'gifs/test-still.png',
   alt: 'Texte alternatif',
-  credit: 'Auteur, CC0',
+  author: 'Auteur',
+  license: { name: 'CC0', url: 'https://creativecommons.org/publicdomain/zero/1.0/deed.fr' },
   sourceUrl: 'https://example.com/test',
 };
 
