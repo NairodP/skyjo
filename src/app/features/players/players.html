@@ -34,7 +34,7 @@
               type="text"
               autocomplete="off"
               maxlength="30"
-              placeholder="Ex. Léa"
+              [attr.placeholder]="i < 2 ? 'Ex. Léa' : 'Ex. Lizoumba'"
               [id]="'player-' + row.key"
               [value]="row.name"
               [attr.aria-invalid]="errorFor(i) ? 'true' : null"

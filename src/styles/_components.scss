@@ -82,12 +82,7 @@
 
 .btn--success {
   background-color: var(--color-success);
-  box-shadow: var(--shadow-sm);
   color: var(--color-on-dark);
-
-  &:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--color-success) 88%, black);
-  }
 }
 
 .btn--outline {
@@ -181,20 +176,6 @@
   &[aria-invalid='true'] {
     border-color: var(--color-danger);
   }
-}
-
-// Flèche des listes déroulantes dessinée en CSS : le chevron natif colle au bord droit.
-select.field__control {
-  padding-inline: var(--space-4) 2.75rem;
-  appearance: none;
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--color-primary) 50%),
-    linear-gradient(135deg, var(--color-primary) 50%, transparent 50%);
-  background-position:
-    calc(100% - 1.45rem) 50%,
-    calc(100% - 1.1rem) 50%;
-  background-size: 0.35rem 0.35rem;
-  background-repeat: no-repeat;
 }
 
 .field__error {

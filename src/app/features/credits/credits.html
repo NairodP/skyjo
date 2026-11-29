@@ -1,34 +1,55 @@
 <section class="stack" aria-labelledby="credits-title">
   <h1 id="credits-title">Crédits</h1>
-  <p class="lead">
-    Les GIFs de la page de classement proviennent de Wikimedia Commons et sont affichés sans
-    modification. Les images fixes, utilisées lorsque l'animation est en pause, sont extraites de
-    ces GIFs.
-  </p>
 
-  <ul class="credits">
-    @for (gif of gifs; track gif.src) {
-      <li class="credit">
-        <img class="credit__still" [src]="gif.still" alt="" width="80" height="80" loading="lazy" />
-        <div class="credit__body">
-          <p class="credit__author">{{ gif.author }}</p>
-          <p class="credit__meta">
-            Licence :
-            <a [href]="gif.license.url" target="_blank" rel="noopener">
-              {{ gif.license.name }}<span class="sr-only"> (nouvelle fenêtre)</span>
-            </a>
-          </p>
-          <p class="credit__meta">
-            <a [href]="gif.sourceUrl" target="_blank" rel="noopener">
-              Voir le fichier sur Wikimedia Commons<span class="sr-only">
-                : {{ gif.alt }} (nouvelle fenêtre)</span
-              >
-            </a>
-          </p>
-        </div>
-      </li>
-    }
-  </ul>
+  <section class="stack" aria-labelledby="credits-app-title">
+    <h2 id="credits-app-title">L'application</h2>
+    <p>
+      Compteur Skyjo a été créé par Dorian Pernot. Le code source est disponible sur
+      <a href="https://github.com/NairodP/skyjo" target="_blank" rel="noopener"
+        >GitHub<span class="sr-only"> (nouvelle fenêtre)</span></a
+      >.
+    </p>
+  </section>
+
+  <section class="stack" aria-labelledby="credits-gifs-title">
+    <h2 id="credits-gifs-title">Les GIFs</h2>
+    <p class="lead">
+      Les GIFs de la page de classement proviennent de Wikimedia Commons et sont affichés sans
+      modification. Les images fixes, utilisées lorsque l'animation est en pause, sont extraites de
+      ces GIFs.
+    </p>
+
+    <ul class="credits">
+      @for (gif of gifs; track gif.src) {
+        <li class="credit">
+          <img
+            class="credit__still"
+            [src]="gif.still"
+            alt=""
+            width="80"
+            height="80"
+            loading="lazy"
+          />
+          <div class="credit__body">
+            <p class="credit__author">{{ gif.author }}</p>
+            <p class="credit__meta">
+              Licence :
+              <a [href]="gif.license.url" target="_blank" rel="noopener">
+                {{ gif.license.name }}<span class="sr-only"> (nouvelle fenêtre)</span>
+              </a>
+            </p>
+            <p class="credit__meta">
+              <a [href]="gif.sourceUrl" target="_blank" rel="noopener">
+                Voir le fichier sur Wikimedia Commons<span class="sr-only">
+                  : {{ gif.alt }} (nouvelle fenêtre)</span
+                >
+              </a>
+            </p>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
 
   <div class="actions">
     <a class="btn btn--outline" routerLink="/"><app-icon name="home" />Retour à l'accueil</a>
