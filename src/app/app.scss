@@ -1,3 +1,9 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
 .app-header {
   position: relative;
   background-color: var(--color-primary);
@@ -45,13 +51,20 @@
 }
 
 .app-main {
+  flex: 1 0 auto;
+  width: 100%;
   padding-block: var(--space-5) 3rem;
   outline: none;
+
+  // Sur la saisie des points, la barre de validation touche directement le pied de page.
+  &:has(.submit-bar) {
+    padding-block-end: 0;
+  }
 }
 
 .app-footer {
+  border-top: 1px solid var(--color-border-soft);
   padding-block: var(--space-4);
-  background-color: var(--color-success-soft);
   font-size: var(--font-size-sm);
 
   p {

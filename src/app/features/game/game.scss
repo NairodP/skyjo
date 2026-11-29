@@ -1,4 +1,9 @@
 .scoreboard__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   margin-bottom: var(--space-3);
   text-align: center;
 
@@ -44,10 +49,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.score-line--leader .score-line__name app-icon {
-  color: var(--color-success);
 }
 
 .score-line__total {
@@ -116,11 +117,16 @@
   }
 }
 
+// Deux boutons par ligne pour laisser de la place à chaque libellé.
 .toolbar {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
+
+  // Sans correction (première manche), les trois boutons tiennent sur une seule ligne.
+  &--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 
   .btn {
     padding-inline: var(--space-2);

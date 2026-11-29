@@ -30,7 +30,7 @@
     </ul>
   </section>
 
-  <div class="toolbar">
+  <div class="toolbar" [class.toolbar--three]="!lastRound()">
     @if (lastRound()) {
       @if (correcting()) {
         <button type="button" class="btn btn--outline" (click)="cancelCorrection()">
@@ -56,16 +56,16 @@
       <span aria-hidden="true">Manches</span>
       <span class="sr-only">Voir les manches et les totaux</span>
     </button>
-    <button
-      type="button"
-      class="btn btn--outline"
-      aria-haspopup="dialog"
-      (click)="homeConfirmOpen.set(true)"
-    >
+    <a class="btn btn--outline" routerLink="/regles">
+      <app-icon name="scroll" />
+      <span aria-hidden="true">Règles</span>
+      <span class="sr-only">Voir les règles du jeu</span>
+    </a>
+    <a class="btn btn--outline" routerLink="/">
       <app-icon name="home" />
       <span aria-hidden="true">Accueil</span>
       <span class="sr-only">Retour à l'accueil</span>
-    </button>
+    </a>
   </div>
 
   @if (correcting()) {
@@ -78,15 +78,3 @@
 </section>
 
 <app-history-dialog [(open)]="historyOpen" />
-
-<app-modal-dialog title="Retour à l'accueil ?" [(open)]="homeConfirmOpen">
-  <p>La partie en cours et toutes ses manches seront effacées.</p>
-  <div class="actions">
-    <button type="button" class="btn btn--outline" (click)="homeConfirmOpen.set(false)">
-      Continuer la partie
-    </button>
-    <button type="button" class="btn btn--primary" (click)="confirmGoHome()">
-      Effacer et revenir à l'accueil
-    </button>
-  </div>
-</app-modal-dialog>
