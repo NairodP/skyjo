@@ -37,8 +37,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
     'name score'
-    'ender score'
-    'doubled doubled';
+    'ender score';
   column-gap: var(--space-3);
   row-gap: var(--space-1);
   align-items: center;
@@ -49,8 +48,9 @@
   box-shadow: var(--shadow-sm);
 }
 
+// Teinte neutre (pétrole) : le joueur qui termine se repère sans rappeler une erreur.
 .entry--ender {
-  background-color: var(--color-primary-soft);
+  background-color: var(--color-secondary-soft);
 }
 
 .entry__name {
@@ -89,22 +89,8 @@
     font-weight: 600;
     text-align: center;
     text-align-last: center;
-  }
-}
-
-.entry__doubled {
-  grid-area: doubled;
-  display: flex;
-  justify-content: center;
-  gap: var(--space-2);
-  margin: var(--space-2) 0 0;
-  color: var(--color-heading);
-  font-size: var(--font-size-sm);
-  text-align: center;
-
-  app-icon {
-    flex: none;
-    margin-top: 0.125rem;
+    padding-inline-end: 2.75rem;
+    background-position: right 1.125rem center;
   }
 }
 

@@ -33,6 +33,10 @@ function describeIssue(issue: PlayerNameIssue): string {
   }
 }
 
+function withDefaultName(row: PlayerRow, index: number): PlayerRow {
+  return row.name.trim() === '' ? { ...row, name: `Joueur ${index + 1}` } : row;
+}
+
 @Component({
   selector: 'app-players',
   imports: [RouterLink, Icon],
@@ -55,6 +59,7 @@ export class Players {
   ]);
   protected readonly submitted = signal(false);
   protected readonly liveMessage = signal('');
+  protected readonly removeBlockedMessage = signal<string | null>(null);
   protected readonly issues = computed(() =>
     validatePlayerNames(this.rows().map((row) => row.name)),
   );
@@ -68,15 +73,25 @@ export class Players {
     return issue ? describeIssue(issue) : null;
   }
 
+  protected selectAll(event: FocusEvent): void {
+    (event.target as HTMLInputElement).select();
+  }
+
   protected rename(key: number, event: Event): void {
     const name = (event.target as HTMLInputElement).value;
     this.rows.update((rows) => rows.map((row) => (row.key === key ? { ...row, name } : row)));
+  }
+
+  // Un nom vidé est remplacé par « Joueur n » dès que la saisie quitte le champ.
+  protected restoreDefaultName(index: number): void {
+    this.rows.update((rows) => rows.map((row, i) => (i === index ? withDefaultName(row, i) : row)));
   }
 
   protected addPlayer(): void {
     if (!this.canAdd()) {
       return;
     }
+    this.removeBlockedMessage.set(null);
     this.rows.update((rows) => [...rows, { key: this.nextKey++, name: '' }]);
     this.liveMessage.set(`Joueur ajouté, ${this.rows().length} joueurs.`);
     this.focusInput(this.rows().length - 1);
@@ -84,9 +99,16 @@ export class Players {
 
   protected removePlayer(key: number): void {
     const index = this.rows().findIndex((row) => row.key === key);
-    if (index < 0 || !this.canRemove()) {
+    if (index < 0) {
       return;
     }
+    if (!this.canRemove()) {
+      const message = `Il faut au moins ${GAME_RULES.minPlayers} joueurs pour lancer une partie.`;
+      this.removeBlockedMessage.set(message);
+      this.liveMessage.set(message);
+      return;
+    }
+    this.removeBlockedMessage.set(null);
     this.rows.update((rows) => rows.filter((row) => row.key !== key));
     this.liveMessage.set(`Joueur supprimé, ${this.rows().length} joueurs.`);
     this.focusInput(Math.max(0, index - 1));
@@ -95,7 +117,9 @@ export class Players {
   protected onSubmit(event: Event): void {
     event.preventDefault();
     this.submitted.set(true);
+    this.rows.update((rows) => rows.map((row, i) => withDefaultName(row, i)));
     const issues = this.state.startGame(this.rows().map((row) => row.name));
+
     if (issues.length > 0) {
       const firstInvalid = issues.find((issue) => issue.index !== undefined)?.index;
       if (firstInvalid !== undefined) {

@@ -1,23 +1,40 @@
 .welcome {
   display: grid;
   gap: var(--space-5);
+  // Forme organique de l'illustration d'accueil.
+  --welcome-blob: 52% 48% 46% 54% / 38% 42% 58% 62%;
 }
 
-// L'illustration est recadrée sur le logo et les cartes ; sa hauteur reste bornée sur petit écran.
-.welcome__hero {
-  width: 100%;
-  aspect-ratio: 1;
-  max-height: 40dvh;
-  border-radius: var(--radius-lg);
-  background-color: var(--color-secondary);
-  box-shadow: var(--shadow-md);
-  object-fit: cover;
-  object-position: 50% 32%;
+// Illustration dans une forme organique, avec une forme décalée en arrière-plan.
+// Le décalage reste dans la page : rien n'est rogné.
+.welcome__visual {
+  position: relative;
+  justify-self: center;
+  height: min(40dvh, 20rem);
+  aspect-ratio: 2 / 3;
+  isolation: isolate;
 
   @media (min-width: 40rem) {
-    aspect-ratio: 4 / 3;
-    max-height: none;
+    height: min(50dvh, 26rem);
   }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--welcome-blob);
+    background-color: var(--color-warning);
+    transform: translate(10%, 7%) rotate(6deg);
+  }
+}
+
+.welcome__hero {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--welcome-blob);
 }
 
 .steps {

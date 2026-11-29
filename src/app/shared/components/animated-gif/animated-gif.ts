@@ -1,9 +1,6 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { RankingGif } from '../../gifs/ranking-gifs.config';
-
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+import { prefersReducedMotion } from '../../utils/motion';
 
 // Affiche un GIF animé avec un bouton pause/lecture. En pause, l'image fixe est affichée.
 // Si l'utilisateur demande une réduction des animations, le GIF démarre en pause.

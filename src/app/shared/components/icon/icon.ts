@@ -10,7 +10,8 @@ export type IconName =
   | 'trophy'
   | 'play'
   | 'pause'
-  | 'book'
+  | 'scroll'
+  | 'cards'
   | 'users'
   | 'flag'
   | 'info'
@@ -30,7 +31,9 @@ const PATHS: Record<IconName, string> = {
   trophy: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3',
   play: 'M7 4l13 8-13 8z',
   pause: 'M8 5v14M16 5v14',
-  book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zM4 19h15M4 21h15',
+  scroll:
+    'M8 3h10a1 1 0 0 1 1 1v12a3 3 0 0 1-3 3H6M8 3a2 2 0 0 0-2 2v1h2M6 19a2 2 0 0 1-2-2v-1h2M8 8h6M8 12h6',
+  cards: 'M9 3h11v13H9zM4 8h11v13H4z',
   users:
     'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
   flag: 'M5 21V4M5 4h12l-2 4 2 4H5',

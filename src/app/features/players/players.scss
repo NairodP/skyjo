@@ -28,3 +28,8 @@
 .add-player {
   border-style: dashed;
 }
+
+// Le bouton reste focusable pour expliquer pourquoi la suppression est refusée.
+.player-row__remove[aria-disabled='true'] {
+  opacity: 0.5;
+}

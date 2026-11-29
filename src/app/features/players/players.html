@@ -39,7 +39,9 @@
               [value]="row.name"
               [attr.aria-invalid]="errorFor(i) ? 'true' : null"
               [attr.aria-describedby]="errorFor(i) ? 'player-error-' + row.key : null"
+              (focus)="selectAll($event)"
               (input)="rename(row.key, $event)"
+              (blur)="restoreDefaultName(i)"
             />
             @if (errorFor(i); as message) {
               <p class="field__error" [id]="'player-error-' + row.key">{{ message }}</p>
@@ -47,9 +49,9 @@
           </div>
           <button
             type="button"
-            class="btn btn--ghost btn--icon"
+            class="btn btn--ghost btn--icon player-row__remove"
             [attr.aria-label]="'Supprimer le joueur ' + (i + 1)"
-            [disabled]="!canRemove()"
+            [attr.aria-disabled]="canRemove() ? null : 'true'"
             (click)="removePlayer(row.key)"
           >
             <app-icon name="trash" />
@@ -57,6 +59,10 @@
         </li>
       }
     </ol>
+
+    @if (removeBlockedMessage(); as message) {
+      <p class="hint">{{ message }}</p>
+    }
 
     <button
       type="button"

@@ -60,12 +60,31 @@
   background-color: var(--color-track);
 }
 
+// Le remplissage grandit à l'affichage ; `backwards` évite de figer la largeur après l'animation.
 .gauge__fill {
+  position: relative;
   display: block;
   height: 100%;
+  overflow: hidden;
   border-radius: inherit;
   background-color: var(--color-success);
   transition: width var(--duration-base) ease;
+  animation: gauge-enter var(--duration-slow) ease-out backwards;
+
+  // Reflet qui traverse la jauge.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--color-cream) 45%, transparent),
+      transparent
+    );
+    transform: translateX(-100%);
+    animation: gauge-shimmer 2.8s ease-in-out infinite;
+  }
 }
 
 .gauge__fill--mid {
@@ -74,6 +93,23 @@
 
 .gauge__fill--high {
   background-color: var(--color-danger);
+}
+
+@keyframes gauge-enter {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes gauge-shimmer {
+  0%,
+  40% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
 }
 
 .toolbar {

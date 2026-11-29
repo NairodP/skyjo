@@ -48,6 +48,19 @@ export class RoundForm implements OnInit {
     const endedBy = this.endedBy();
     return endedBy !== null && isRoundDoubled({ number: 0, endedBy, scores: this.scores() });
   });
+  // Note placée sous la liste : elle décrit le doublement sans alourdir la carte du joueur.
+  protected readonly doublingNote = computed(() => {
+    if (!this.doubled()) {
+      return null;
+    }
+    const endedBy = this.endedBy();
+    const player = this.players().find((item) => item.id === endedBy);
+    if (!player) {
+      return null;
+    }
+    const points = this.scoreOf(player.id);
+    return { name: player.name, points, doubledPoints: points * 2 };
+  });
   protected readonly issueMessages = computed(() =>
     this.issues().map((issue) => this.describe(issue)),
   );
