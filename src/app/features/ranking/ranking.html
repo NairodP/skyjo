@@ -1,20 +1,10 @@
 @if (revealPhase() !== 'done') {
-  <div
-    class="reveal"
-    [class.reveal--leaving]="revealPhase() === 'leaving'"
-    role="region"
-    aria-label="Vainqueur"
-  >
-    <app-confetti aria-hidden="true" />
-    <div class="reveal__content">
-      <app-icon name="trophy" class="reveal__icon" />
-      <p class="reveal__title">{{ isTie() ? 'Co-vainqueurs' : 'Vainqueur' }}</p>
-      <p class="reveal__names">{{ winnerNames() }}</p>
-    </div>
-    <button type="button" class="btn btn--outline reveal__skip" (click)="skipReveal()">
-      Passer
-    </button>
-  </div>
+  <app-winner-reveal
+    [phase]="revealPhase()"
+    [winnerNames]="winnerNames()"
+    [isTie]="isTie()"
+    (skipped)="skipReveal()"
+  />
 }
 
 <section
@@ -22,7 +12,7 @@
   aria-labelledby="ranking-title"
   [attr.inert]="revealPhase() === 'done' ? null : ''"
 >
-  <h1 id="ranking-title" tabindex="-1">Partie terminée</h1>
+  <h1 id="ranking-title" #rankingTitle tabindex="-1">Partie terminée</h1>
 
   <section class="podium-section" aria-labelledby="winner-title">
     <h2 id="winner-title">
@@ -42,9 +32,10 @@
         </li>
       }
     </ol>
-    @if (winnerGif) {
-      <app-animated-gif [gif]="winnerGif" [priority]="true" />
-    }
+    <p class="winner-message">
+      Félicitations à {{ winnerNames() }} ! Le trône est
+      {{ isTie() ? 'partagé' : 'à vous' }} jusqu'à la prochaine partie.
+    </p>
   </section>
 
   <section class="standings-block">
@@ -79,9 +70,10 @@
         <app-icon name="frown" />{{ hasSeveralLosers() ? 'Perdants' : 'Perdant' }}
       </h2>
       <p class="loser__names">{{ loserNames() }}</p>
-      @if (loserGif) {
-        <app-animated-gif [gif]="loserGif" />
-      }
+      <p class="loser__message">
+        La prochaine fois sera (peut-être) la bonne ! L'important est de participer.
+        <em>Oui c'est une phrase de perdant.</em>
+      </p>
     } @else {
       <h2 id="loser-title"><app-icon name="frown" />Perdant</h2>
       <p>Égalité parfaite : aucun perdant.</p>

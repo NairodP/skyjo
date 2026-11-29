@@ -1,0 +1,29 @@
+<div
+  class="reveal"
+  [class.reveal--leaving]="phase() === 'leaving'"
+  role="region"
+  aria-label="Annonce du vainqueur"
+>
+  <span class="reveal__rays" aria-hidden="true"></span>
+  <span class="reveal__glow" aria-hidden="true"></span>
+  @if (phase() === 'countdown') {
+    <div class="reveal__countdown" aria-hidden="true">
+      @for (value of countdownValues; track value; let i = $index) {
+        <span class="reveal__count" [style.animation-delay]="i * countdownStepMs + 'ms'">
+          {{ value }}
+        </span>
+      }
+    </div>
+  } @else {
+    <div class="reveal__content">
+      <app-icon name="crown" class="reveal__crown" />
+      <p class="reveal__title">{{ isTie() ? 'Co-vainqueurs' : 'Vainqueur' }}</p>
+      <p class="reveal__names">{{ winnerNames() }}</p>
+    </div>
+    <app-confetti mode="burst" [count]="90" aria-hidden="true" />
+    <app-confetti [count]="50" aria-hidden="true" />
+  }
+  <button type="button" class="btn btn--outline reveal__skip" (click)="skipped.emit()">
+    Passer
+  </button>
+</div>

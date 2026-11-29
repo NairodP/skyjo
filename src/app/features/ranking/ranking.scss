@@ -12,11 +12,12 @@
     font-size: var(--font-size-lg);
     font-weight: 500;
   }
+}
 
-  app-animated-gif {
-    --gif-max: 12rem;
-    margin-top: var(--space-2);
-  }
+.winner-message {
+  margin: 0;
+  max-width: 28rem;
+  font-weight: 500;
 }
 
 .standings-block {
@@ -119,79 +120,6 @@
   }
 }
 
-// Annonce plein écran du vainqueur, qui se réduit ensuite pour laisser place à la page.
-.reveal {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  padding: var(--space-5);
-  overflow: hidden;
-  background-color: var(--color-background);
-  transition: opacity var(--duration-slow) ease;
-
-  &--leaving {
-    opacity: 0;
-    transition-delay: 0.3s;
-  }
-
-  &--leaving .reveal__skip {
-    opacity: 0;
-  }
-}
-
-.reveal__content {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  gap: var(--space-3);
-  text-align: center;
-  transition: transform var(--duration-slow) ease-in;
-  animation: reveal-pop var(--duration-slow) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-
-  .reveal--leaving & {
-    transform: translateY(-38vh) scale(0.35);
-  }
-}
-
-.reveal__icon {
-  --icon-size: 3rem;
-  color: var(--color-primary);
-}
-
-.reveal__title {
-  margin: 0;
-  color: var(--color-heading);
-  font-size: var(--font-size-lg);
-  font-weight: 500;
-}
-
-.reveal__names {
-  margin: 0;
-  font-size: clamp(2.5rem, 14vw, 5rem);
-  font-weight: 500;
-  line-height: 1.05;
-  overflow-wrap: anywhere;
-}
-
-.reveal__skip {
-  position: absolute;
-  bottom: max(var(--space-5), env(safe-area-inset-bottom));
-  left: 50%;
-  z-index: 1;
-  translate: -50% 0;
-  transition: opacity var(--duration-fast) ease;
-}
-
-@keyframes reveal-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
-
 .standings {
   th,
   td {
@@ -235,14 +163,13 @@
   p {
     margin: 0;
   }
-
-  app-animated-gif {
-    --gif-max: 10rem;
-    margin-top: var(--space-2);
-  }
 }
 
 .loser__names {
   font-size: var(--font-size-lg);
   font-weight: 500;
+}
+
+.loser__message {
+  max-width: 28rem;
 }

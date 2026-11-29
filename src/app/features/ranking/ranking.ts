@@ -1,28 +1,36 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { buildPodium } from '../../core/logic/podium';
 import { GameStateService } from '../../core/services/game-state.service';
-import { AnimatedGif } from '../../shared/components/animated-gif/animated-gif';
-import { Confetti } from '../../shared/components/confetti/confetti';
 import { Icon } from '../../shared/components/icon/icon';
-import { RANKING_GIFS, RankingGif } from '../../shared/gifs/ranking-gifs.config';
 import { prefersReducedMotion } from '../../shared/utils/motion';
+import {
+  COUNTDOWN_STEP_MS,
+  COUNTDOWN_VALUES,
+  RevealPhase,
+  WinnerReveal,
+} from './winner-reveal/winner-reveal';
 
 const listFormat = new Intl.ListFormat('fr', { style: 'long', type: 'conjunction' });
 
-// Annonce du vainqueur : maintenue, puis réduite pour laisser place au classement.
-const REVEAL_HOLD_MS = 2200;
-const REVEAL_END_MS = 2800;
-
-type RevealPhase = 'intro' | 'leaving' | 'done';
-
-function pickRandom<T>(items: readonly T[]): T | undefined {
-  return items.length > 0 ? items[Math.floor(Math.random() * items.length)] : undefined;
-}
+// Annonce du vainqueur : compte à rebours, révélation maintenue, puis réduction pour laisser place au classement.
+const COUNTDOWN_MS = COUNTDOWN_VALUES.length * COUNTDOWN_STEP_MS;
+const WINNER_HOLD_MS = 2400;
+const REVEAL_LEAVE_MS = 600;
 
 @Component({
   selector: 'app-ranking',
-  imports: [AnimatedGif, Confetti, Icon],
+  imports: [Icon, WinnerReveal],
   templateUrl: './ranking.html',
   styleUrl: './ranking.scss',
 })
@@ -30,13 +38,14 @@ export class Ranking {
   private readonly state = inject(GameStateService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly revealTimers: ReturnType<typeof setTimeout>[] = [];
-
-  protected readonly winnerGif: RankingGif | undefined = pickRandom(RANKING_GIFS.winner);
-  protected readonly loserGif: RankingGif | undefined = pickRandom(RANKING_GIFS.loser);
+  private readonly title = viewChild<ElementRef<HTMLElement>>('rankingTitle');
 
   // Sans réduction des animations, l'annonce est sautée.
-  protected readonly revealPhase = signal<RevealPhase>(prefersReducedMotion() ? 'done' : 'intro');
+  protected readonly revealPhase = signal<RevealPhase>(
+    prefersReducedMotion() ? 'done' : 'countdown',
+  );
 
   protected readonly winnerNames = computed(() => this.namesOf(this.state.winnerIds()));
   protected readonly loserNames = computed(() => this.namesOf(this.state.loserIds()));
@@ -64,10 +73,11 @@ export class Ranking {
   protected readonly podium = computed(() => buildPodium(this.standings()));
 
   constructor() {
-    if (this.revealPhase() === 'intro') {
+    if (this.revealPhase() !== 'done') {
       this.revealTimers.push(
-        setTimeout(() => this.revealPhase.set('leaving'), REVEAL_HOLD_MS),
-        setTimeout(() => this.endReveal(), REVEAL_END_MS),
+        setTimeout(() => this.revealPhase.set('winner'), COUNTDOWN_MS),
+        setTimeout(() => this.revealPhase.set('leaving'), COUNTDOWN_MS + WINNER_HOLD_MS),
+        setTimeout(() => this.endReveal(), COUNTDOWN_MS + WINNER_HOLD_MS + REVEAL_LEAVE_MS),
       );
     }
     this.destroyRef.onDestroy(() => this.clearRevealTimers());
@@ -87,9 +97,14 @@ export class Ranking {
     void this.router.navigateByUrl('/');
   }
 
+  // Le bouton « Passer » disparaît : le focus est rendu au titre de la page.
   private endReveal(): void {
+    if (this.revealPhase() === 'done') {
+      return;
+    }
     this.clearRevealTimers();
     this.revealPhase.set('done');
+    afterNextRender(() => this.title()?.nativeElement.focus(), { injector: this.injector });
   }
 
   private clearRevealTimers(): void {

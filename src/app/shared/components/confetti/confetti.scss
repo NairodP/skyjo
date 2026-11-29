@@ -23,6 +23,40 @@
   border-radius: 50%;
 }
 
+// Éclatement : les pièces partent du centre, puis retombent en s'estompant.
+.confetti__piece--burst {
+  top: 42%;
+  animation: confetti-burst var(--confetti-duration) cubic-bezier(0.1, 0.7, 0.3, 1)
+    var(--confetti-delay) both;
+}
+
+@keyframes confetti-burst {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  5% {
+    opacity: 1;
+  }
+
+  60% {
+    opacity: 1;
+    transform: translate3d(var(--confetti-drift), var(--confetti-lift), 0)
+      rotate(var(--confetti-spin));
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(
+        calc(var(--confetti-drift) * 1.15),
+        calc(var(--confetti-lift) + 160px),
+        0
+      )
+      rotate(calc(var(--confetti-spin) * 1.5));
+  }
+}
+
 @keyframes confetti-fall {
   0% {
     opacity: 0;

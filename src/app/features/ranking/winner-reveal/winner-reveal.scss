@@ -1,0 +1,238 @@
+// Annonce plein écran du vainqueur, qui se réduit ensuite pour laisser place à la page.
+.reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  overflow: hidden;
+  background-color: var(--color-secondary);
+  color: var(--color-background);
+  transition: opacity var(--duration-slow) ease;
+
+  &--leaving {
+    opacity: 0;
+    transition-delay: 0.3s;
+  }
+
+  &--leaving .reveal__skip {
+    opacity: 0;
+  }
+}
+
+// Rayons de lumière qui tournent lentement derrière le contenu.
+.reveal__rays {
+  position: absolute;
+  inset: -50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--color-background) 16%, transparent) 0deg 7deg,
+    transparent 7deg 22.5deg
+  );
+  animation: reveal-rays 24s linear infinite;
+}
+
+// Halo central qui pulse, fondu vers les bords.
+.reveal__glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 50% 42%,
+      color-mix(in srgb, var(--color-background) 30%, transparent) 0%,
+      transparent 40%
+    ),
+    radial-gradient(circle, transparent 35%, var(--color-secondary) 80%);
+  animation: reveal-pulse 1.6s ease-in-out infinite alternate;
+}
+
+.reveal__countdown {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+
+// Les chiffres se superposent dans la même case ; chacun apparaît à son tour.
+.reveal__count {
+  grid-area: 1 / 1;
+  font-size: clamp(7rem, 40vw, 12rem);
+  font-weight: 500;
+  line-height: 1;
+  text-shadow: 0 0.06em 0 var(--color-primary);
+  opacity: 0;
+  animation: count-pop 0.8s ease-out both;
+}
+
+.reveal__content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+  transition: transform var(--duration-slow) ease-in;
+  animation: reveal-pop var(--duration-slow) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+
+  .reveal--leaving & {
+    transform: translateY(-38vh) scale(0.35);
+  }
+}
+
+.reveal__crown {
+  --icon-size: 5rem;
+  color: var(--color-background);
+  filter: drop-shadow(0 0.25rem 0 var(--color-primary));
+  animation: crown-drop 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+.reveal__title {
+  margin: 0;
+  color: var(--color-background);
+  font-size: var(--font-size-lg);
+  font-weight: 500;
+  text-transform: uppercase;
+  animation: title-in 0.6s ease-out 0.3s backwards;
+}
+
+.reveal__names {
+  margin: 0;
+  font-size: clamp(2.5rem, 14vw, 5rem);
+  font-weight: 500;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0.08em 0 var(--color-primary);
+  animation:
+    name-pop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) 0.5s backwards,
+    name-shake 0.5s ease-in-out 1.3s;
+}
+
+// Le bouton reste lisible sur le fond sombre et son contour de focus aussi.
+.reveal__skip.btn {
+  position: absolute;
+  bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 2;
+  width: auto;
+  min-inline-size: 10rem;
+  max-inline-size: calc(100% - 2 * var(--space-5));
+  padding-inline: var(--space-5);
+  translate: -50% 0;
+  background-color: transparent;
+  color: var(--color-background);
+  border-color: var(--color-background);
+  transition: opacity var(--duration-fast) ease;
+
+  &:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-background) 14%, transparent);
+  }
+
+  &:focus-visible {
+    outline-color: var(--color-background);
+  }
+}
+
+@keyframes reveal-rays {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes reveal-pulse {
+  from {
+    opacity: 0.7;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes count-pop {
+  0% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+
+  12%,
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes crown-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-70vh) rotate(-25deg) scale(0.6);
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes title-in {
+  from {
+    opacity: 0;
+    letter-spacing: 0.5em;
+  }
+
+  to {
+    opacity: 1;
+    letter-spacing: normal;
+  }
+}
+
+@keyframes name-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-6deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes name-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  20% {
+    transform: translate(-6px, 2px) rotate(-1.5deg);
+  }
+
+  40% {
+    transform: translate(6px, -2px) rotate(1.5deg);
+  }
+
+  60% {
+    transform: translate(-4px, 1px);
+  }
+
+  80% {
+    transform: translate(3px, -1px);
+  }
+}
+
+@keyframes reveal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
