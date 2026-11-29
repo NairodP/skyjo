@@ -18,7 +18,8 @@ export type IconName =
   | 'crown'
   | 'replay'
   | 'close'
-  | 'frown';
+  | 'frown'
+  | 'pencil';
 
 // Tracés 24×24, trait de 2 px, dessinés pour ce projet.
 const PATHS: Record<IconName, string> = {
@@ -42,6 +43,7 @@ const PATHS: Record<IconName, string> = {
   replay: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
   close: 'M6 6l12 12M18 6L6 18',
   frown: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM16 16s-1.5-2-4-2-4 2-4 2M9 9h.01M15 9h.01',
+  pencil: 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',
 };
 
 // Icône purement décorative : le sens est toujours porté par le texte voisin.

@@ -15,6 +15,14 @@
               <span class="sr-only">En tête : </span>
             }
             <span class="score-line__text">{{ entry.name }}</span>
+            <button
+              type="button"
+              class="btn btn--ghost btn--icon score-line__rename"
+              (click)="openRename(entry.id)"
+            >
+              <app-icon name="pencil" />
+              <span class="sr-only">Renommer {{ entry.name }}</span>
+            </button>
           </span>
           <strong class="score-line__total">{{ entry.total }} pts</strong>
           <span class="gauge" aria-hidden="true">
@@ -78,3 +86,8 @@
 </section>
 
 <app-history-dialog [(open)]="historyOpen" />
+<app-rename-player-dialog
+  [(open)]="renameOpen"
+  [playerId]="renamingId()"
+  (renamed)="onRenamed($event)"
+/>

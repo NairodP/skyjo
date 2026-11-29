@@ -107,4 +107,30 @@ describe('GameStateService', () => {
     expect(service.status()).toBe('setup');
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
+
+  it('refuse un renommage avec un nom vide', () => {
+    startWithTwoPlayers();
+
+    expect(service.renamePlayer('p1', '   ')).toEqual([{ code: 'empty' }]);
+    expect(service.players()[0].name).toBe('Léa');
+  });
+
+  it('refuse un nom déjà pris par un autre joueur, sans tenir compte de la casse', () => {
+    startWithTwoPlayers();
+
+    expect(service.renamePlayer('p1', 'TOM')).toEqual([{ code: 'duplicate' }]);
+    expect(service.players()[0].name).toBe('Léa');
+  });
+
+  it('renomme un joueur en gardant les manches et persiste le nouveau nom', () => {
+    startWithTwoPlayers();
+    service.addRound('p2', { p1: 3, p2: 7 });
+
+    expect(service.renamePlayer('p1', ' Zoé ')).toEqual([]);
+
+    expect(service.rounds().length).toBe(1);
+    expect(service.totals()).toEqual({ p1: 3, p2: 14 });
+    TestBed.resetTestingModule();
+    expect(TestBed.inject(GameStateService).players()[0].name).toBe('Zoé');
+  });
 });

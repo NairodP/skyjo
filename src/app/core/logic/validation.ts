@@ -19,6 +19,10 @@ export function normalizePlayerName(name: string): string {
 }
 
 // Les noms sont comparés sans tenir compte de la casse : « Léa » et « léa » sont des doublons.
+export function playerNameKey(name: string): string {
+  return normalizePlayerName(name).toLocaleLowerCase('fr');
+}
+
 export function validatePlayerNames(names: readonly string[]): PlayerNameIssue[] {
   const issues: PlayerNameIssue[] = [];
   if (names.length < GAME_RULES.minPlayers) {
@@ -30,7 +34,7 @@ export function validatePlayerNames(names: readonly string[]): PlayerNameIssue[]
 
   const seen = new Set<string>();
   names.forEach((name, index) => {
-    const key = normalizePlayerName(name).toLocaleLowerCase('fr');
+    const key = playerNameKey(name);
     if (key === '') {
       issues.push({ code: 'empty', index });
       return;

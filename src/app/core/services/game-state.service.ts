@@ -3,6 +3,7 @@ import { GameState, GameStatus, Round, ScoreByPlayer } from '../models/game.mode
 import { computeTotals, getLoserIds, getWinnerIds, isGameOver } from '../logic/scoring';
 import {
   normalizePlayerName,
+  playerNameKey,
   PlayerNameIssue,
   RoundIssue,
   validatePlayerNames,
@@ -45,6 +46,26 @@ export class GameStateService {
       name: normalizePlayerName(name),
     }));
     this.commit({ players, rounds: [] });
+    return [];
+  }
+
+  // Renommage en cours de partie : le nom doit être non vide et unique parmi les autres joueurs.
+  renamePlayer(playerId: string, name: string): PlayerNameIssue[] {
+    const normalized = normalizePlayerName(name);
+    const key = playerNameKey(normalized);
+    if (key === '') {
+      return [{ code: 'empty' }];
+    }
+    const taken = this.players().some(
+      (player) => player.id !== playerId && playerNameKey(player.name) === key,
+    );
+    if (taken) {
+      return [{ code: 'duplicate' }];
+    }
+    const players = this.players().map((player) =>
+      player.id === playerId ? { ...player, name: normalized } : player,
+    );
+    this.commit({ players, rounds: this.rounds() });
     return [];
   }
 

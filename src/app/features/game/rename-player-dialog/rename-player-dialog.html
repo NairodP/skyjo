@@ -1,0 +1,28 @@
+<app-modal-dialog title="Renommer le joueur" [(open)]="open">
+  <form class="stack" novalidate (submit)="onSubmit($event)">
+    <div class="field">
+      <label class="field__label" for="rename-player-input">Nouveau nom</label>
+      <input
+        #nameInput
+        id="rename-player-input"
+        class="field__control"
+        type="text"
+        autocomplete="off"
+        maxlength="30"
+        autofocus
+        [value]="draft()"
+        [attr.aria-invalid]="error() ? 'true' : null"
+        [attr.aria-describedby]="error() ? 'rename-player-error' : null"
+        (input)="onInput($event)"
+      />
+      @if (error(); as message) {
+        <p class="field__error" id="rename-player-error">{{ message }}</p>
+      }
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn--primary"><app-icon name="check" />Enregistrer</button>
+      <button type="button" class="btn btn--outline" (click)="open.set(false)">Annuler</button>
+    </div>
+  </form>
+</app-modal-dialog>

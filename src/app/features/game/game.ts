@@ -13,13 +13,14 @@ import { GAME_RULES } from '../../core/models/game.model';
 import { GameStateService } from '../../core/services/game-state.service';
 import { Icon } from '../../shared/components/icon/icon';
 import { HistoryDialog } from './history-dialog/history-dialog';
+import { RenamePlayerDialog } from './rename-player-dialog/rename-player-dialog';
 import { RoundForm, RoundSavedOutcome } from './round-form/round-form';
 
 type GaugeLevel = 'low' | 'mid' | 'high';
 
 @Component({
   selector: 'app-game',
-  imports: [HistoryDialog, RoundForm, Icon, RouterLink],
+  imports: [HistoryDialog, RoundForm, Icon, RouterLink, RenamePlayerDialog],
   templateUrl: './game.html',
   styleUrl: './game.scss',
 })
@@ -35,6 +36,8 @@ export class Game {
   protected readonly lastRound = this.state.lastRound;
   protected readonly correcting = signal(false);
   protected readonly historyOpen = signal(false);
+  protected readonly renameOpen = signal(false);
+  protected readonly renamingId = signal<string | null>(null);
   protected readonly liveMessage = signal('');
   protected readonly title = computed(() => {
     const last = this.lastRound();
@@ -69,6 +72,15 @@ export class Game {
   protected startCorrection(): void {
     this.correcting.set(true);
     this.focusHeading();
+  }
+
+  protected openRename(playerId: string): void {
+    this.renamingId.set(playerId);
+    this.renameOpen.set(true);
+  }
+
+  protected onRenamed(name: string): void {
+    this.liveMessage.set(`Joueur renommé : ${name}.`);
   }
 
   protected cancelCorrection(): void {
