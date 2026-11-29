@@ -13,13 +13,21 @@
   [class.stack--revealed]="revealPhase() === 'done'"
   [attr.inert]="revealPhase() === 'done' ? null : ''"
 >
-  <h1 id="ranking-title" #rankingTitle tabindex="-1">Partie terminée</h1>
+  <h1 id="ranking-title" class="sr-only" #rankingTitle tabindex="-1">Partie terminée</h1>
 
   <section class="podium-section" aria-labelledby="winner-title">
     <h2 id="winner-title" class="sr-only">{{ isTie() ? 'Co-vainqueurs' : 'Vainqueur' }}</h2>
     <ol class="podium" aria-label="Podium">
       @for (step of podium(); track step.rank) {
         <li class="podium__step" [attr.data-rank]="step.rank">
+          <span class="podium__block" aria-hidden="true">
+            {{ step.rank }}
+            @if (step.rank === 1) {
+              <svg class="podium__crown" viewBox="0 0 24 16" focusable="false">
+                <path d="M2 15 3.2 4.5 8 9.2 12 1.5 16 9.2 20.8 4.5 22 15Z" />
+              </svg>
+            }
+          </span>
           <p class="podium__names">
             <span class="sr-only">Rang {{ step.rank }} :</span>
             @for (name of step.names; track $index) {
@@ -27,7 +35,6 @@
             }
           </p>
           <p class="podium__total">{{ step.total }} pts</p>
-          <span class="podium__block" aria-hidden="true">{{ step.rank }}</span>
         </li>
       }
     </ol>
@@ -82,8 +89,9 @@
     <button type="button" class="btn btn--primary" (click)="replay()">
       <app-icon name="replay" />On prend les mêmes et on recommence
     </button>
-    <button type="button" class="btn btn--outline" (click)="goHome()">
-      <app-icon name="home" />Retour à l'accueil
+    <button type="button" class="btn btn--outline" (click)="editPlayers()">
+      <app-icon name="users" />Il y a du changement dans l'air ?
     </button>
+    <a class="btn btn--outline" routerLink="/"> <app-icon name="home" />Retour à l'accueil </a>
   </div>
 </section>

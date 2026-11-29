@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { GameStateService } from '../../core/services/game-state.service';
 import { Players } from './players';
 
@@ -57,5 +57,42 @@ describe('Players', () => {
     expect(state.status()).toBe('playing');
     expect(state.players().map((player) => player.name)).toEqual(['Léa', 'Tom']);
     expect(router.url).toBe('/partie');
+  });
+});
+
+describe('Players en modification', () => {
+  beforeEach(async () => {
+    localStorage.clear();
+    localStorage.setItem(
+      'skyjo.game.v1',
+      JSON.stringify({
+        players: [
+          { id: 'p1', name: 'Léa' },
+          { id: 'p2', name: 'Tom' },
+          { id: 'p3', name: 'Max' },
+        ],
+        rounds: [],
+      }),
+    );
+    await TestBed.configureTestingModule({
+      imports: [Players],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap({ modifier: 'true' }) } },
+        },
+      ],
+    }).compileComponents();
+  });
+
+  it('reprend les joueurs de la partie en cours', () => {
+    const fixture = TestBed.createComponent(Players);
+    fixture.detectChanges();
+
+    const inputs = fixture.nativeElement.querySelectorAll(
+      'input.field__control',
+    ) as NodeListOf<HTMLInputElement>;
+    expect(Array.from(inputs, (input) => input.value)).toEqual(['Léa', 'Tom', 'Max']);
   });
 });

@@ -17,9 +17,9 @@ export const canMatchGame: CanMatchFn = (): boolean | UrlTree => {
   }
 };
 
-// Retour à l'accueil depuis la saisie : la partie en cours est effacée après confirmation.
-// Les autres pages (règles, crédits, classement) restent accessibles sans rien effacer.
-export const canDeactivateGame: CanDeactivateFn<unknown> = async (
+// Retour à l'accueil depuis la saisie ou le classement : la partie est effacée après confirmation.
+// Les autres pages (règles, crédits, joueurs) restent accessibles sans rien effacer.
+export const canLeaveGame: CanDeactivateFn<unknown> = async (
   _component,
   _route,
   _current,
@@ -29,7 +29,7 @@ export const canDeactivateGame: CanDeactivateFn<unknown> = async (
     return true;
   }
   const state = inject(GameStateService);
-  if (state.status() !== 'playing') {
+  if (state.status() === 'setup') {
     return true;
   }
   const confirmed = await inject(LeaveGameConfirmService).ask();

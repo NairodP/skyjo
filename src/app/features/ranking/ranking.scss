@@ -2,7 +2,18 @@
   display: grid;
   gap: var(--space-3);
   justify-items: center;
+  min-width: 0;
   text-align: center;
+}
+
+// Colonne bornée à la largeur de l'écran : le podium ne peut pas élargir la page.
+.stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+// Tant que l'annonce est affichée, la page reste masquée : elle n'apparaît qu'au moment où le podium monte.
+.stack:not(.stack--revealed) {
+  visibility: hidden;
 }
 
 .winner-message {
@@ -20,24 +31,25 @@
 .podium {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: end;
+  grid-template-rows: auto auto auto;
   gap: var(--space-2);
   width: 100%;
   max-width: 28rem;
-  margin: 0;
+  margin: var(--space-5) 0 0;
   padding: 0;
   list-style: none;
 }
 
+// Chaque marche occupe les trois lignes du podium (barre, noms, total) : les barres partagent une même ligne de base.
 .podium__step {
   display: grid;
+  grid-row: 1 / span 3;
+  grid-template-rows: subgrid;
   justify-items: center;
-  gap: var(--space-2);
   min-width: 0;
 
   &[data-rank='1'] {
     grid-column: 2;
-    grid-row: 1;
 
     .podium__block {
       height: 7.5rem;
@@ -47,7 +59,6 @@
 
   &[data-rank='2'] {
     grid-column: 1;
-    grid-row: 1;
 
     .podium__block {
       height: 5.5rem;
@@ -57,7 +68,6 @@
 
   &[data-rank='3'] {
     grid-column: 3;
-    grid-row: 1;
 
     .podium__block {
       height: 4rem;
@@ -81,8 +91,10 @@
 }
 
 .podium__block {
+  position: relative;
   display: grid;
   place-items: center;
+  align-self: end;
   width: 100%;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
   color: var(--color-on-dark);
@@ -92,31 +104,66 @@
   transform-origin: bottom;
 }
 
+// Couronne de la première place : posée sur la barre une fois toute la séquence terminée.
+.podium__crown {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50% 0;
+  display: block;
+  width: 2.75rem;
+  height: auto;
+  margin-bottom: 0.1rem;
+  fill: var(--color-primary);
+  transform-origin: bottom center;
+}
+
 // Une fois la page affichée, le podium monte (3e, 2e, puis 1re) avec un léger rebond, puis le reste apparaît.
 $podium-start: 0.6s;
 $podium-step: 0.2s;
 $podium-duration: 0.9s;
 
 .stack--revealed {
+  .podium__step[data-rank='3'] {
+    --step-delay: #{$podium-start};
+  }
+
+  .podium__step[data-rank='2'] {
+    --step-delay: #{$podium-start + $podium-step};
+  }
+
+  .podium__step[data-rank='1'] {
+    --step-delay: #{$podium-start + 2 * $podium-step};
+  }
+
   .podium__block {
     animation: podium-rise $podium-duration cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+    animation-delay: var(--step-delay);
   }
 
-  .podium__step[data-rank='3'] .podium__block {
-    animation-delay: $podium-start;
-  }
-
-  .podium__step[data-rank='2'] .podium__block {
-    animation-delay: $podium-start + $podium-step;
-  }
-
-  .podium__step[data-rank='1'] .podium__block {
-    animation-delay: $podium-start + 2 * $podium-step;
+  // Noms et totaux : apparaissent une fois la marche de leur rang posée.
+  .podium__names,
+  .podium__total {
+    animation: after-podium-enter var(--duration-base) ease-out backwards;
+    animation-delay: calc(var(--step-delay) + #{$podium-duration});
   }
 
   .after-podium {
     animation: after-podium-enter var(--duration-slow) ease-out backwards;
     animation-delay: $podium-start + 2 * $podium-step + $podium-duration;
+  }
+
+  .podium__crown {
+    animation: crown-pop var(--duration-slow) cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: calc(
+      #{$podium-start + 2 * $podium-step + $podium-duration} + var(--duration-slow)
+    );
+  }
+}
+
+@keyframes crown-pop {
+  from {
+    transform: scale(0) rotate(-25deg);
   }
 }
 

@@ -12,7 +12,7 @@ import {
 } from '@angular/router';
 import { GameStateService } from '../services/game-state.service';
 import { LeaveGameConfirmService } from '../services/leave-game-confirm.service';
-import { canDeactivateGame, canMatchGame, canMatchRanking } from './game.guards';
+import { canLeaveGame, canMatchGame, canMatchRanking } from './game.guards';
 
 describe('game guards', () => {
   const route = {} as Route;
@@ -57,10 +57,10 @@ describe('game guards', () => {
     expect(run(canMatchRanking)).toBe(true);
   });
 
-  describe('sortie de la saisie', () => {
+  describe('sortie de la saisie et du classement', () => {
     async function leave(url: string): Promise<unknown> {
       return TestBed.runInInjectionContext(() =>
-        canDeactivateGame(
+        canLeaveGame(
           null,
           {} as ActivatedRouteSnapshot,
           {} as RouterStateSnapshot,
@@ -93,6 +93,18 @@ describe('game guards', () => {
       const pending = leave('/');
 
       TestBed.inject(LeaveGameConfirmService).answer(true);
+
+      expect(await pending).toBe(true);
+      expect(state.status()).toBe('setup');
+    });
+
+    it('efface la partie terminée après confirmation depuis le classement', async () => {
+      finishGame();
+      const pending = leave('/');
+      const confirm = TestBed.inject(LeaveGameConfirmService);
+
+      expect(confirm.open()).toBe(true);
+      confirm.answer(true);
 
       expect(await pending).toBe(true);
       expect(state.status()).toBe('setup');

@@ -1,31 +1,43 @@
 .welcome {
   display: grid;
   gap: var(--space-5);
-  // Forme organique de l'illustration, et forme plus large et différente en arrière-plan.
-  --welcome-blob: 52% 48% 46% 54% / 38% 42% 58% 62%;
-  --welcome-backdrop: 58% 42% 40% 60% / 46% 54% 46% 54%;
+  // Coins d'une carte, partagés par l'illustration et les cartes posées dessous.
+  --welcome-card-radius: 1rem;
 }
 
 // Illustration détachée du fond par une ombre douce, avec une forme taupe décalée derrière.
 // Le décalage reste dans la page : rien n'est rogné.
+// Hauteur en svh (et non dvh) : la barre d'adresse mobile ne fait plus grossir l'image au scroll.
 .welcome__visual {
   position: relative;
   justify-self: center;
-  height: min(40dvh, 20rem);
+  height: min(40svh, 20rem);
   aspect-ratio: 2 / 3;
   isolation: isolate;
 
   @media (min-width: 40rem) {
-    height: min(50dvh, 26rem);
+    height: min(50svh, 26rem);
+  }
+
+  // Deux cartes dessous, décalées et tournées en sens opposés : l'illustration est la carte du dessus.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--welcome-card-radius);
+    box-shadow: var(--shadow-sm);
   }
 
   &::before {
-    content: '';
-    position: absolute;
-    inset: 6% -7% -7% 7%;
-    z-index: -1;
-    border-radius: var(--welcome-backdrop);
     background-color: var(--color-track);
+    transform: translate(-0.6rem, 0.5rem) rotate(-7deg);
+  }
+
+  &::after {
+    background-color: var(--color-taupe);
+    transform: translate(0.6rem, 0.7rem) rotate(5deg);
   }
 }
 
@@ -34,7 +46,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: var(--welcome-blob);
+  border-radius: var(--welcome-card-radius);
   box-shadow: var(--shadow-md);
 }
 

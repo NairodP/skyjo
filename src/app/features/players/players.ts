@@ -8,7 +8,7 @@ import {
   signal,
   viewChildren,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { GAME_RULES } from '../../core/models/game.model';
 import { PlayerNameIssue, validatePlayerNames } from '../../core/logic/validation';
 import { GameStateService } from '../../core/services/game-state.service';
@@ -46,17 +46,18 @@ function withDefaultName(row: PlayerRow, index: number): PlayerRow {
 export class Players {
   private readonly state = inject(GameStateService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly injector = inject(Injector);
   private readonly nameInputs = viewChildren<ElementRef<HTMLInputElement>>('nameInput');
-  private nextKey = 3;
 
   protected readonly minPlayers = GAME_RULES.minPlayers;
   protected readonly maxPlayers = GAME_RULES.maxPlayers;
   protected readonly describe = describeIssue;
-  protected readonly rows = signal<PlayerRow[]>([
-    { key: 1, name: 'Joueur 1' },
-    { key: 2, name: 'Joueur 2' },
-  ]);
+  // Accès depuis le classement : on repart des joueurs de la partie terminée.
+  protected readonly isEditing =
+    this.route.snapshot.queryParamMap.get('modifier') === 'true' && this.state.players().length > 0;
+  protected readonly rows = signal<PlayerRow[]>(this.initialRows());
+  private nextKey = this.rows().length + 1;
   protected readonly submitted = signal(false);
   protected readonly liveMessage = signal('');
   protected readonly removeBlockedMessage = signal<string | null>(null);
@@ -128,6 +129,16 @@ export class Players {
       return;
     }
     void this.router.navigateByUrl('/partie');
+  }
+
+  private initialRows(): PlayerRow[] {
+    if (this.isEditing) {
+      return this.state.players().map((player, index) => ({ key: index + 1, name: player.name }));
+    }
+    return [
+      { key: 1, name: 'Joueur 1' },
+      { key: 2, name: 'Joueur 2' },
+    ];
   }
 
   private focusInput(index: number): void {

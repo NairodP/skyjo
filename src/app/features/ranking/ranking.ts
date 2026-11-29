@@ -26,7 +26,8 @@ const listFormat = new Intl.ListFormat('fr', { style: 'long', type: 'conjunction
 // Annonce du vainqueur : compte à rebours, révélation maintenue, puis réduction pour laisser place au classement.
 const COUNTDOWN_MS = COUNTDOWN_VALUES.length * COUNTDOWN_STEP_MS;
 const WINNER_HOLD_MS = 2400;
-const REVEAL_LEAVE_MS = 600;
+// Délai (0,3 s) puis fondu (0,6 s) de `.reveal--leaving` : l'annonce ne doit être retirée qu'une fois invisible.
+const REVEAL_LEAVE_MS = 900;
 
 @Component({
   selector: 'app-ranking',
@@ -92,9 +93,8 @@ export class Ranking {
     void this.router.navigateByUrl('/partie');
   }
 
-  protected goHome(): void {
-    this.state.reset();
-    void this.router.navigateByUrl('/');
+  protected editPlayers(): void {
+    void this.router.navigate(['/joueurs'], { queryParams: { modifier: 'true' } });
   }
 
   // Le bouton « Passer » disparaît : le focus est rendu au titre de la page.
