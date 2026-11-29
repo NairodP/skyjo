@@ -1,0 +1,92 @@
+<section class="stack" aria-labelledby="game-title">
+  <h1 id="game-title" #heading tabindex="-1">{{ title() }}</h1>
+
+  <section class="card scoreboard" aria-labelledby="totals-title">
+    <div class="scoreboard__head">
+      <h2 id="totals-title">Totaux actuels</h2>
+      <span class="tag">Fin à {{ threshold }} pts</span>
+    </div>
+    <ul class="scoreboard__list">
+      @for (entry of scoreboard(); track entry.id) {
+        <li class="score-line" [class.score-line--leader]="entry.leader">
+          <span class="score-line__name">
+            @if (entry.leader) {
+              <app-icon name="crown" />
+              <span class="sr-only">En tête : </span>
+            }
+            <span class="score-line__text">{{ entry.name }}</span>
+          </span>
+          <strong class="score-line__total">{{ entry.total }} pts</strong>
+          <span class="gauge" aria-hidden="true">
+            <span
+              class="gauge__fill"
+              [class.gauge__fill--mid]="entry.level === 'mid'"
+              [class.gauge__fill--high]="entry.level === 'high'"
+              [style.width.%]="entry.percent"
+            ></span>
+          </span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <div class="toolbar">
+    @if (lastRound()) {
+      @if (correcting()) {
+        <button type="button" class="btn btn--outline" (click)="cancelCorrection()">
+          <app-icon name="close" />
+          <span aria-hidden="true">Annuler</span>
+          <span class="sr-only">Annuler la correction</span>
+        </button>
+      } @else {
+        <button type="button" class="btn btn--outline" (click)="startCorrection()">
+          <app-icon name="undo" />
+          <span aria-hidden="true">Corriger</span>
+          <span class="sr-only">Corriger la dernière manche</span>
+        </button>
+      }
+    }
+    <button
+      type="button"
+      class="btn btn--outline"
+      aria-haspopup="dialog"
+      (click)="historyOpen.set(true)"
+    >
+      <app-icon name="list" />
+      <span aria-hidden="true">Manches</span>
+      <span class="sr-only">Voir les manches et les totaux</span>
+    </button>
+    <button
+      type="button"
+      class="btn btn--outline"
+      aria-haspopup="dialog"
+      (click)="homeConfirmOpen.set(true)"
+    >
+      <app-icon name="home" />
+      <span aria-hidden="true">Accueil</span>
+      <span class="sr-only">Retour à l'accueil</span>
+    </button>
+  </div>
+
+  @if (correcting()) {
+    <app-round-form mode="correction" (saved)="onSaved($event)" />
+  } @else {
+    <app-round-form mode="new" (saved)="onSaved($event)" />
+  }
+
+  <p class="sr-only" role="status">{{ liveMessage() }}</p>
+</section>
+
+<app-history-dialog [(open)]="historyOpen" />
+
+<app-modal-dialog title="Retour à l'accueil ?" [(open)]="homeConfirmOpen">
+  <p>La partie en cours et toutes ses manches seront effacées.</p>
+  <div class="actions">
+    <button type="button" class="btn btn--outline" (click)="homeConfirmOpen.set(false)">
+      Continuer la partie
+    </button>
+    <button type="button" class="btn btn--primary" (click)="confirmGoHome()">
+      Effacer et revenir à l'accueil
+    </button>
+  </div>
+</app-modal-dialog>

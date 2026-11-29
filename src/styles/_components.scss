@@ -1,0 +1,282 @@
+// Conteneur centré, mobile first : pleine largeur sur téléphone, largeur max sur tablette et desktop.
+.container {
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+// Lien d'évitement : masqué jusqu'à recevoir le focus clavier.
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 1rem;
+  z-index: 10;
+  padding: 0.75rem 1rem;
+  transform: translateY(-150%);
+  border-radius: 0 0 0.5rem 0.5rem;
+  background-color: var(--color-primary);
+  color: var(--color-on-dark);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:focus {
+    transform: translateY(0);
+  }
+}
+
+// Boutons : cible tactile confortable (≥ 48 px), hiérarchie claire entre primaire, secondaire et discret.
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 3rem;
+  width: 100%;
+  padding: var(--space-3) var(--space-5);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    transform 0.05s ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  @media (min-width: 40rem) {
+    width: auto;
+  }
+}
+
+.btn--primary {
+  background-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-on-dark);
+
+  &:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-primary) 88%, black);
+  }
+}
+
+.btn--secondary {
+  background-color: var(--color-secondary);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-on-dark);
+
+  &:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-secondary) 88%, black);
+  }
+}
+
+.btn--success {
+  background-color: var(--color-success);
+  color: var(--color-on-dark);
+}
+
+.btn--outline {
+  border-color: var(--color-secondary);
+  background-color: var(--color-surface);
+  color: var(--color-secondary);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-secondary-soft);
+  }
+}
+
+// Action discrète : pas de cadre, pour les actions de repli (retour, annulation).
+.btn--ghost {
+  background-color: transparent;
+  color: var(--color-secondary);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-secondary-soft);
+  }
+}
+
+// Bouton carré réduit à une icône ; son nom accessible est fourni par aria-label.
+.btn--icon {
+  width: var(--tap-size);
+  min-width: var(--tap-size);
+  height: var(--tap-size);
+  min-height: var(--tap-size);
+  padding: 0;
+  border-radius: var(--radius-md);
+
+  @media (min-width: 40rem) {
+    width: var(--tap-size);
+  }
+}
+
+// Carte de contenu.
+.card {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+// Encart d'information : icône au-dessus du texte, centré, fond doux et sans liseré.
+.note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--color-secondary-soft);
+  font-size: var(--font-size-sm);
+  text-align: center;
+
+  app-icon {
+    color: var(--color-secondary);
+  }
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  text-align: center;
+}
+
+// Champs de formulaire : police de 16 px minimum pour éviter le zoom automatique sur iOS.
+.field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.field__label {
+  font-weight: 500;
+}
+
+.field__control {
+  min-height: var(--tap-size);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1rem;
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+}
+
+// Flèche des listes déroulantes dessinée en CSS : le chevron natif colle au bord droit.
+select.field__control {
+  padding-inline: var(--space-4) 2.75rem;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-primary) 50%),
+    linear-gradient(135deg, var(--color-primary) 50%, transparent 50%);
+  background-position:
+    calc(100% - 1.45rem) 50%,
+    calc(100% - 1.1rem) 50%;
+  background-size: 0.35rem 0.35rem;
+  background-repeat: no-repeat;
+}
+
+.field__error {
+  color: var(--color-danger);
+  font-weight: 500;
+}
+
+// Pile verticale d'éléments, espacement régulier.
+.stack {
+  display: grid;
+  gap: var(--space-5);
+}
+
+// Groupe d'actions : empilées sur téléphone, en rangée à partir de 40 rem.
+.actions {
+  display: grid;
+  gap: var(--space-3);
+
+  @media (min-width: 40rem) {
+    grid-auto-flow: column;
+    justify-content: start;
+  }
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+// Message d'erreur récapitulatif : le contenu est annoncé par les lecteurs d'écran (role="alert").
+.alert {
+  display: grid;
+  gap: 0.25rem;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary-soft);
+}
+
+.alert__list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+// Tableau défilable horizontalement sur téléphone ; le conteneur reçoit le focus clavier.
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--color-border-soft);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  thead th {
+    background-color: var(--color-secondary-soft);
+  }
+
+  tbody tr:last-child td,
+  tbody tr:last-child th {
+    border-bottom: 0;
+  }
+
+  th[scope='col'] {
+    color: var(--color-heading);
+    font-weight: 500;
+  }
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-secondary);
+  color: var(--color-on-dark);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}

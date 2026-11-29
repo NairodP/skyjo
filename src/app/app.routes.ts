@@ -1,0 +1,33 @@
+import { Routes } from '@angular/router';
+import { canMatchGame, canMatchRanking } from './core/guards/game.guards';
+
+export const routes: Routes = [
+  {
+    path: '',
+    title: 'Compteur Skyjo',
+    loadComponent: () => import('./features/welcome/welcome').then((m) => m.Welcome),
+  },
+  {
+    path: 'regles',
+    title: 'Règles · Compteur Skyjo',
+    loadComponent: () => import('./features/rules/rules').then((m) => m.Rules),
+  },
+  {
+    path: 'joueurs',
+    title: 'Joueurs · Compteur Skyjo',
+    loadComponent: () => import('./features/players/players').then((m) => m.Players),
+  },
+  {
+    path: 'partie',
+    title: 'Partie · Compteur Skyjo',
+    canMatch: [canMatchGame],
+    loadComponent: () => import('./features/game/game').then((m) => m.Game),
+  },
+  {
+    path: 'classement',
+    title: 'Classement · Compteur Skyjo',
+    canMatch: [canMatchRanking],
+    loadComponent: () => import('./features/ranking/ranking').then((m) => m.Ranking),
+  },
+  { path: '**', redirectTo: '' },
+];

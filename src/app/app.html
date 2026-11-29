@@ -1,0 +1,27 @@
+<a class="skip-link" href="#contenu" (click)="skipToContent($event)">Aller au contenu</a>
+
+<header class="app-header">
+  <div class="container app-header__inner">
+    <a class="app-brand" routerLink="/">
+      <img
+        class="app-brand__logo"
+        src="images/logo-skyjo.png"
+        alt=""
+        width="44"
+        height="44"
+        fetchpriority="high"
+      />
+      <span class="app-brand__name">Compteur Skyjo</span>
+    </a>
+  </div>
+</header>
+
+<main id="contenu" class="container app-main" tabindex="-1" #mainContent>
+  <router-outlet />
+</main>
+
+<footer class="app-footer">
+  <div class="container">
+    <p>Compteur de points Skyjo. L'application compte uniquement les points.</p>
+  </div>
+</footer>

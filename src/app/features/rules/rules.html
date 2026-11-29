@@ -1,0 +1,72 @@
+<section class="stack" aria-labelledby="rules-title">
+  <h1 id="rules-title">Règles du Skyjo</h1>
+  <p class="lead">
+    Ce rappel résume les règles utiles pour compter les points. Les cartes se jouent à la table ;
+    l'application se charge des calculs.
+  </p>
+
+  <section class="rule rule--highlight" aria-labelledby="rules-double">
+    <h2 id="rules-double"><app-icon name="info" />Doublement automatique</h2>
+    <p>
+      Si la personne qui termine la manche n'a pas strictement le plus petit score de la manche, ses
+      points sont doublés. Il suffit qu'un autre joueur ait un score égal ou inférieur pour que le
+      doublement s'applique.
+    </p>
+    <div class="example">
+      <p class="example__title">Exemple</p>
+      <p>Léa termine la manche avec 10 points, Tom a 4 points.</p>
+      <p class="example__result">
+        <span class="example__score">10</span>
+        <span aria-hidden="true">→</span>
+        <span class="sr-only">devient</span>
+        <span class="example__score example__score--doubled">20</span>
+        <span class="tag" aria-hidden="true">×2</span>
+      </p>
+      <p>Léa n'a pas le plus petit score : ses 10 points deviennent 20.</p>
+    </div>
+    <p><strong>Vous saisissez toujours le score réel : l'application double pour vous.</strong></p>
+  </section>
+
+  <ol class="rules-list">
+    <li class="rule card">
+      <h2 id="rules-goal"><app-icon name="flag" />Le but</h2>
+      <p>
+        Finir la partie avec le moins de points possible. La partie s'arrête dès qu'un joueur
+        atteint 100 points ou plus à la fin d'une manche.
+      </p>
+    </li>
+    <li class="rule card">
+      <h2 id="rules-round"><app-icon name="list" />Une manche</h2>
+      <p>
+        À chaque manche, chaque joueur reçoit un score compris entre −50 et 100 points. Plus le
+        total est bas, mieux c'est.
+      </p>
+    </li>
+    <li class="rule card">
+      <h2 id="rules-entry"><app-icon name="check" />Saisie dans l'application</h2>
+      <p>
+        Pour chaque manche, indiquez qui a terminé la manche, puis le score de chaque joueur, et
+        validez. Si vous vous êtes trompé sur la dernière manche, utilisez « Corriger la dernière
+        manche ».
+      </p>
+    </li>
+    <li class="rule card">
+      <h2 id="rules-end"><app-icon name="trophy" />Fin de partie et vainqueur</h2>
+      <p>
+        Dès qu'un joueur atteint 100 points ou plus, la partie est terminée. Le vainqueur est le
+        joueur au total le plus bas. En cas d'égalité, les joueurs concernés sont co-vainqueurs.
+      </p>
+    </li>
+    <li class="rule card">
+      <h2 id="rules-loser"><app-icon name="frown" />Perdant</h2>
+      <p>
+        Le perdant est le joueur au total le plus élevé. Si tous les joueurs ont le même total, il
+        n'y a pas de perdant.
+      </p>
+    </li>
+  </ol>
+
+  <div class="actions">
+    <a class="btn btn--primary" routerLink="/"><app-icon name="home" />Retour à l'accueil</a>
+  </div>
+</section>

@@ -1,0 +1,38 @@
+// Centrée à l'écran, horizontalement et verticalement ; le fond est flouté.
+.modal {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: min(100% - 2rem, 40rem);
+  max-width: calc(100% - 2rem);
+  height: fit-content;
+  max-height: 85dvh;
+  margin: auto;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-background);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text);
+  display: grid;
+  gap: var(--space-4);
+
+  &:not([open]) {
+    display: none;
+  }
+
+  &::backdrop {
+    background-color: var(--color-overlay);
+    backdrop-filter: blur(6px);
+  }
+}
+
+.modal__title {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: 1.375rem;
+}

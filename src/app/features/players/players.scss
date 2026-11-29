@@ -1,0 +1,30 @@
+.players {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.player-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+// Pastille numérotée : repère visuel, le libellé accessible reste « Nom du joueur n ».
+.player-row__badge {
+  display: grid;
+  place-items: center;
+  width: var(--tap-size);
+  height: var(--tap-size);
+  border-radius: 50%;
+  background-color: var(--color-secondary);
+  color: var(--color-on-dark);
+  font-weight: 600;
+}
+
+.add-player {
+  border-style: dashed;
+}

@@ -1,0 +1,4 @@
+<dialog #dialog class="modal" [attr.aria-labelledby]="titleId" (close)="onClosed()">
+  <h2 class="modal__title" [attr.id]="titleId">{{ title() }}</h2>
+  <ng-content />
+</dialog>

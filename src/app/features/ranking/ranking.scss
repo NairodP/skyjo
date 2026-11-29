@@ -1,0 +1,90 @@
+.winner {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-primary);
+  box-shadow: var(--shadow-md);
+  color: var(--color-on-dark);
+  text-align: center;
+
+  h2 {
+    margin: 0;
+    color: inherit;
+    font-size: var(--font-size-md);
+    font-weight: 500;
+  }
+}
+
+.standings-block {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.winner__icon {
+  --icon-size: 2.5rem;
+}
+
+.winner__names {
+  margin: 0 0 var(--space-3);
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.standings {
+  th,
+  td {
+    text-align: center;
+  }
+
+  .rank {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background-color: var(--color-track);
+    font-weight: 500;
+  }
+
+  .rank--first {
+    background-color: var(--color-primary);
+    color: var(--color-on-dark);
+  }
+}
+
+.standings__first .standings__name {
+  color: var(--color-heading);
+  font-weight: 600;
+}
+
+.loser {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  text-align: center;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  app-animated-gif {
+    --gif-max: 10rem;
+    margin-top: var(--space-2);
+  }
+}
+
+.loser__names {
+  font-size: var(--font-size-lg);
+  font-weight: 500;
+}

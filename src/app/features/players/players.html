@@ -1,0 +1,82 @@
+<section class="stack" aria-labelledby="players-title">
+  <h1 id="players-title">Joueurs</h1>
+  <p class="note">
+    <app-icon name="info" />
+    <span>
+      Entre {{ minPlayers }} et {{ maxPlayers }} joueurs. Vous pouvez encore ajouter ou supprimer
+      des joueurs tant que la partie n'a pas commencé.
+    </span>
+  </p>
+
+  <form class="stack" novalidate aria-labelledby="players-title" (submit)="onSubmit($event)">
+    @if (visibleIssues().length > 0) {
+      <div class="alert" role="alert">
+        <p><strong>Corrigez les points suivants :</strong></p>
+        <ul class="alert__list">
+          @for (issue of visibleIssues(); track $index) {
+            <li>{{ describe(issue) }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    <ol class="players">
+      @for (row of rows(); track row.key; let i = $index) {
+        <li class="player-row">
+          <span class="player-row__badge" aria-hidden="true">{{ i + 1 }}</span>
+          <div class="field">
+            <label class="sr-only" [attr.for]="'player-' + row.key"
+              >Nom du joueur {{ i + 1 }}</label
+            >
+            <input
+              #nameInput
+              class="field__control"
+              type="text"
+              autocomplete="off"
+              maxlength="30"
+              placeholder="Ex. Léa"
+              [id]="'player-' + row.key"
+              [value]="row.name"
+              [attr.aria-invalid]="errorFor(i) ? 'true' : null"
+              [attr.aria-describedby]="errorFor(i) ? 'player-error-' + row.key : null"
+              (input)="rename(row.key, $event)"
+            />
+            @if (errorFor(i); as message) {
+              <p class="field__error" [id]="'player-error-' + row.key">{{ message }}</p>
+            }
+          </div>
+          <button
+            type="button"
+            class="btn btn--ghost btn--icon"
+            [attr.aria-label]="'Supprimer le joueur ' + (i + 1)"
+            [disabled]="!canRemove()"
+            (click)="removePlayer(row.key)"
+          >
+            <app-icon name="trash" />
+          </button>
+        </li>
+      }
+    </ol>
+
+    <button
+      type="button"
+      class="btn btn--outline add-player"
+      [disabled]="!canAdd()"
+      (click)="addPlayer()"
+    >
+      <app-icon name="plus" />Ajouter un joueur
+    </button>
+    @if (!canAdd()) {
+      <p class="hint">Maximum atteint : {{ maxPlayers }} joueurs.</p>
+    }
+
+    <div class="actions">
+      <button type="submit" class="btn btn--primary">
+        <app-icon name="play" />Commencer la partie
+      </button>
+      <a class="btn btn--ghost" routerLink="/"><app-icon name="home" />Retour à l'accueil</a>
+    </div>
+  </form>
+
+  <p class="sr-only" role="status">{{ liveMessage() }}</p>
+</section>

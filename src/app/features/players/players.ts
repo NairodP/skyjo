@@ -1,0 +1,114 @@
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChildren,
+} from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { GAME_RULES } from '../../core/models/game.model';
+import { PlayerNameIssue, validatePlayerNames } from '../../core/logic/validation';
+import { GameStateService } from '../../core/services/game-state.service';
+import { Icon } from '../../shared/components/icon/icon';
+
+interface PlayerRow {
+  readonly key: number;
+  readonly name: string;
+}
+
+function describeIssue(issue: PlayerNameIssue): string {
+  const position = (issue.index ?? 0) + 1;
+  switch (issue.code) {
+    case 'too-few':
+      return `Il faut au moins ${GAME_RULES.minPlayers} joueurs.`;
+    case 'too-many':
+      return `Il ne peut pas y avoir plus de ${GAME_RULES.maxPlayers} joueurs.`;
+    case 'empty':
+      return `Le nom du joueur ${position} est vide.`;
+    case 'duplicate':
+      return `Le nom du joueur ${position} est déjà utilisé.`;
+  }
+}
+
+@Component({
+  selector: 'app-players',
+  imports: [RouterLink, Icon],
+  templateUrl: './players.html',
+  styleUrl: './players.scss',
+})
+export class Players {
+  private readonly state = inject(GameStateService);
+  private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly nameInputs = viewChildren<ElementRef<HTMLInputElement>>('nameInput');
+  private nextKey = 3;
+
+  protected readonly minPlayers = GAME_RULES.minPlayers;
+  protected readonly maxPlayers = GAME_RULES.maxPlayers;
+  protected readonly describe = describeIssue;
+  protected readonly rows = signal<PlayerRow[]>([
+    { key: 1, name: 'Joueur 1' },
+    { key: 2, name: 'Joueur 2' },
+  ]);
+  protected readonly submitted = signal(false);
+  protected readonly liveMessage = signal('');
+  protected readonly issues = computed(() =>
+    validatePlayerNames(this.rows().map((row) => row.name)),
+  );
+  // Les erreurs ne s'affichent qu'après une première tentative de validation.
+  protected readonly visibleIssues = computed(() => (this.submitted() ? this.issues() : []));
+  protected readonly canAdd = computed(() => this.rows().length < GAME_RULES.maxPlayers);
+  protected readonly canRemove = computed(() => this.rows().length > GAME_RULES.minPlayers);
+
+  protected errorFor(index: number): string | null {
+    const issue = this.visibleIssues().find((item) => item.index === index);
+    return issue ? describeIssue(issue) : null;
+  }
+
+  protected rename(key: number, event: Event): void {
+    const name = (event.target as HTMLInputElement).value;
+    this.rows.update((rows) => rows.map((row) => (row.key === key ? { ...row, name } : row)));
+  }
+
+  protected addPlayer(): void {
+    if (!this.canAdd()) {
+      return;
+    }
+    this.rows.update((rows) => [...rows, { key: this.nextKey++, name: '' }]);
+    this.liveMessage.set(`Joueur ajouté, ${this.rows().length} joueurs.`);
+    this.focusInput(this.rows().length - 1);
+  }
+
+  protected removePlayer(key: number): void {
+    const index = this.rows().findIndex((row) => row.key === key);
+    if (index < 0 || !this.canRemove()) {
+      return;
+    }
+    this.rows.update((rows) => rows.filter((row) => row.key !== key));
+    this.liveMessage.set(`Joueur supprimé, ${this.rows().length} joueurs.`);
+    this.focusInput(Math.max(0, index - 1));
+  }
+
+  protected onSubmit(event: Event): void {
+    event.preventDefault();
+    this.submitted.set(true);
+    const issues = this.state.startGame(this.rows().map((row) => row.name));
+    if (issues.length > 0) {
+      const firstInvalid = issues.find((issue) => issue.index !== undefined)?.index;
+      if (firstInvalid !== undefined) {
+        this.focusInput(firstInvalid);
+      }
+      return;
+    }
+    void this.router.navigateByUrl('/partie');
+  }
+
+  private focusInput(index: number): void {
+    afterNextRender(() => this.nameInputs()[index]?.nativeElement.focus(), {
+      injector: this.injector,
+    });
+  }
+}

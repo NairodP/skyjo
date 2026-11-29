@@ -1,0 +1,77 @@
+<section class="welcome" aria-labelledby="welcome-title">
+  <img
+    class="welcome__hero"
+    src="images/skyjo-accueil.jpg"
+    alt=""
+    width="720"
+    height="1080"
+    fetchpriority="high"
+  />
+
+  <h1 id="welcome-title">Bienvenue dans le compteur Skyjo</h1>
+  <p class="lead">
+    Cette application compte les points d'une partie de Skyjo, manche après manche. Elle additionne
+    les scores et annonce le vainqueur dès qu'un joueur ou une joyeuse atteint 100 points.
+  </p>
+
+  <div class="actions">
+    @switch (status()) {
+      @case ('playing') {
+        <a class="btn btn--primary" routerLink="/partie">
+          <app-icon name="play" />Reprendre la partie en cours
+        </a>
+        <button type="button" class="btn btn--secondary" (click)="start()">
+          <app-icon name="plus" />Nouvelle partie
+        </button>
+      }
+      @case ('finished') {
+        <a class="btn btn--primary" routerLink="/classement">
+          <app-icon name="trophy" />Voir le classement
+        </a>
+        <button type="button" class="btn btn--secondary" (click)="start()">
+          <app-icon name="plus" />Nouvelle partie
+        </button>
+      }
+      @default {
+        <button type="button" class="btn btn--primary" (click)="start()">
+          <app-icon name="play" />Démarrer une partie
+        </button>
+      }
+    }
+    <a class="btn btn--outline" routerLink="/regles"><app-icon name="book" />Règles du Skyjo</a>
+  </div>
+
+  <ol class="steps">
+    <li class="steps__item">
+      <span class="steps__icon"><app-icon name="users" /></span>
+      Joueurs
+    </li>
+    <li class="steps__item">
+      <span class="steps__icon"><app-icon name="list" /></span>
+      Manches
+    </li>
+    <li class="steps__item">
+      <span class="steps__icon"><app-icon name="trophy" /></span>
+      Classement
+    </li>
+  </ol>
+
+  <p class="note">
+    <app-icon name="info" />
+    <span>
+      Indiquez les joueurs, puis saisissez les points de chaque manche. Le doublement des points se
+      fait automatiquement dans le cas où le joueur ou la joueuse qui termine la manche n'a pas le
+      plus petit score.
+    </span>
+  </p>
+</section>
+
+<app-modal-dialog title="Commencer une nouvelle partie ?" [(open)]="confirmOpen">
+  <p>La partie en cours et toutes ses manches seront effacées.</p>
+  <div class="actions">
+    <button type="button" class="btn btn--outline" (click)="confirmOpen.set(false)">Annuler</button>
+    <button type="button" class="btn btn--primary" (click)="startNewGame()">
+      Effacer et commencer
+    </button>
+  </div>
+</app-modal-dialog>

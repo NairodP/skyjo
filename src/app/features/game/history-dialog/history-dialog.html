@@ -1,0 +1,65 @@
+<app-modal-dialog title="Manches et totaux" [(open)]="open">
+  @if (rows().length === 0) {
+    <p>Aucune manche n'a encore été enregistrée.</p>
+  } @else {
+    <div class="table-wrapper" role="region" tabindex="0" aria-label="Tableau des manches">
+      <table class="table history">
+        <caption class="sr-only">
+          Points de chaque joueur par manche, après doublement
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Manche</th>
+            @for (player of players(); track player.id) {
+              <th scope="col" class="history__num">
+                <span class="history__name">{{ player.name }}</span>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.number) {
+            <tr>
+              <th scope="row">
+                <span aria-hidden="true">M{{ row.number }}</span>
+                <span class="sr-only"
+                  >Manche {{ row.number }}, terminée par {{ row.endedByName }}</span
+                >
+              </th>
+              @for (player of players(); track player.id) {
+                <td class="history__num">
+                  @if (row.endedBy === player.id) {
+                    <app-icon name="flag" class="history__flag" />
+                  }
+                  {{ row.points[player.id] }}
+                  @if (row.doubled && row.endedBy === player.id) {
+                    <span class="tag" aria-hidden="true">×2</span>
+                    <span class="sr-only">(doublé)</span>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Total</th>
+            @for (player of players(); track player.id) {
+              <td class="history__num">
+                <strong>{{ totals()[player.id] }}</strong>
+              </td>
+            }
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="hint">
+      <app-icon name="flag" /> <span class="sr-only">Le drapeau</span> indique la personne qui a
+      terminé la manche, ×2 un doublement automatique.
+    </p>
+  }
+
+  <div class="actions">
+    <button type="button" class="btn btn--outline" (click)="open.set(false)">Fermer</button>
+  </div>
+</app-modal-dialog>

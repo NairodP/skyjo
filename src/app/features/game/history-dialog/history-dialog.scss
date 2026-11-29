@@ -1,0 +1,52 @@
+.history {
+  th,
+  td {
+    padding: var(--space-2);
+    white-space: nowrap;
+  }
+
+  // Colonne des manches figée pendant le défilement horizontal (6 à 8 joueurs).
+  th[scope='row'],
+  thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: var(--color-surface);
+  }
+
+  thead th:first-child {
+    background-color: var(--color-secondary-soft);
+  }
+
+  tfoot {
+    th,
+    td {
+      border-top: 2px solid var(--color-border);
+      border-bottom: 0;
+      background-color: var(--color-primary-soft);
+    }
+  }
+}
+
+.history__num {
+  text-align: center;
+}
+
+.history__name {
+  display: block;
+  max-width: 6rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history__flag {
+  --icon-size: 0.875rem;
+  color: var(--color-primary);
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}

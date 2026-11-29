@@ -1,0 +1,39 @@
+// Charte graphique : seul endroit où les couleurs sont définies.
+// Pour changer la palette, modifier uniquement les couleurs de base ci-dessous.
+// Les tokens sémantiques pointent vers ces couleurs et sont utilisés partout dans l'application.
+:root {
+  // Couleurs de base (palette fournie)
+  --color-cream: #eae0cc;
+  --color-taupe: #8c705f;
+  --color-bordeaux: #720f28;
+  --color-petrol: #114b5f;
+  --color-olive: #4f5330;
+
+  // Tokens sémantiques
+  --color-background: var(--color-cream);
+  // Dérivée de la crème (plus claire) pour les cartes ; à remplacer si la charte évolue.
+  --color-surface: color-mix(in srgb, var(--color-cream), white 60%);
+  --color-text: var(--color-petrol); // 7.3:1 sur la crème
+  --color-heading: var(--color-bordeaux); // 8.8:1 sur la crème
+  --color-border: var(
+    --color-taupe
+  ); // 3.5:1 : composants d'interface uniquement, pas de texte courant
+  --color-focus: var(--color-bordeaux); // 8.8:1 sur la crème
+  --color-on-dark: var(
+    --color-cream
+  ); // texte sur fonds foncés : 8.8:1 sur bordeaux, 7.3:1 sur petrole, 6.1:1 sur olive
+
+  --color-primary: var(--color-bordeaux);
+  --color-secondary: var(--color-petrol);
+  --color-success: var(--color-olive);
+  --color-danger: var(--color-bordeaux);
+  --color-warning: var(--color-taupe);
+
+  // Teintes dérivées : fonds doux, bordures de cartes, jauges et ombres.
+  --color-primary-soft: color-mix(in srgb, var(--color-bordeaux) 9%, var(--color-surface));
+  --color-secondary-soft: color-mix(in srgb, var(--color-petrol) 8%, var(--color-surface));
+  --color-border-soft: color-mix(in srgb, var(--color-taupe) 35%, var(--color-cream));
+  --color-track: color-mix(in srgb, var(--color-taupe) 25%, var(--color-cream));
+  --color-shadow: color-mix(in srgb, var(--color-petrol) 22%, transparent);
+  --color-overlay: color-mix(in srgb, var(--color-petrol) 55%, transparent);
+}
