@@ -1,10 +1,47 @@
-<section class="stack" aria-labelledby="ranking-title">
+@if (revealPhase() !== 'done') {
+  <div
+    class="reveal"
+    [class.reveal--leaving]="revealPhase() === 'leaving'"
+    role="region"
+    aria-label="Vainqueur"
+  >
+    <app-confetti aria-hidden="true" />
+    <div class="reveal__content">
+      <app-icon name="trophy" class="reveal__icon" />
+      <p class="reveal__title">{{ isTie() ? 'Co-vainqueurs' : 'Vainqueur' }}</p>
+      <p class="reveal__names">{{ winnerNames() }}</p>
+    </div>
+    <button type="button" class="btn btn--outline reveal__skip" (click)="skipReveal()">
+      Passer
+    </button>
+  </div>
+}
+
+<section
+  class="stack"
+  aria-labelledby="ranking-title"
+  [attr.inert]="revealPhase() === 'done' ? null : ''"
+>
   <h1 id="ranking-title" tabindex="-1">Partie terminée</h1>
 
-  <section class="winner" aria-labelledby="winner-title">
-    <app-icon name="trophy" class="winner__icon" />
-    <h2 id="winner-title">{{ isTie() ? 'Co-vainqueurs' : 'Vainqueur' }}</h2>
-    <p class="winner__names">{{ winnerNames() }}</p>
+  <section class="podium-section" aria-labelledby="winner-title">
+    <h2 id="winner-title">
+      <app-icon name="trophy" />{{ isTie() ? 'Co-vainqueurs' : 'Vainqueur' }}
+    </h2>
+    <ol class="podium" aria-label="Podium" [class.podium--rise]="revealPhase() === 'done'">
+      @for (step of podium(); track step.rank) {
+        <li class="podium__step" [attr.data-rank]="step.rank">
+          <p class="podium__names">
+            <span class="sr-only">Rang {{ step.rank }} :</span>
+            @for (name of step.names; track $index) {
+              <span>{{ name }}</span>
+            }
+          </p>
+          <p class="podium__total">{{ step.total }} pts</p>
+          <span class="podium__block" aria-hidden="true">{{ step.rank }}</span>
+        </li>
+      }
+    </ol>
     @if (winnerGif) {
       <app-animated-gif [gif]="winnerGif" [priority]="true" />
     }

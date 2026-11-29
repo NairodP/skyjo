@@ -1,11 +1,20 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { buildPodium } from '../../core/logic/podium';
 import { GameStateService } from '../../core/services/game-state.service';
 import { AnimatedGif } from '../../shared/components/animated-gif/animated-gif';
+import { Confetti } from '../../shared/components/confetti/confetti';
 import { Icon } from '../../shared/components/icon/icon';
 import { RANKING_GIFS, RankingGif } from '../../shared/gifs/ranking-gifs.config';
+import { prefersReducedMotion } from '../../shared/utils/motion';
 
 const listFormat = new Intl.ListFormat('fr', { style: 'long', type: 'conjunction' });
+
+// Annonce du vainqueur : maintenue, puis réduite pour laisser place au classement.
+const REVEAL_HOLD_MS = 2200;
+const REVEAL_END_MS = 2800;
+
+type RevealPhase = 'intro' | 'leaving' | 'done';
 
 function pickRandom<T>(items: readonly T[]): T | undefined {
   return items.length > 0 ? items[Math.floor(Math.random() * items.length)] : undefined;
@@ -13,16 +22,21 @@ function pickRandom<T>(items: readonly T[]): T | undefined {
 
 @Component({
   selector: 'app-ranking',
-  imports: [AnimatedGif, Icon],
+  imports: [AnimatedGif, Confetti, Icon],
   templateUrl: './ranking.html',
   styleUrl: './ranking.scss',
 })
 export class Ranking {
   private readonly state = inject(GameStateService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly revealTimers: ReturnType<typeof setTimeout>[] = [];
 
   protected readonly winnerGif: RankingGif | undefined = pickRandom(RANKING_GIFS.winner);
   protected readonly loserGif: RankingGif | undefined = pickRandom(RANKING_GIFS.loser);
+
+  // Sans réduction des animations, l'annonce est sautée.
+  protected readonly revealPhase = signal<RevealPhase>(prefersReducedMotion() ? 'done' : 'intro');
 
   protected readonly winnerNames = computed(() => this.namesOf(this.state.winnerIds()));
   protected readonly loserNames = computed(() => this.namesOf(this.state.loserIds()));
@@ -47,6 +61,22 @@ export class Ranking {
       .sort((a, b) => a.total - b.total);
   });
 
+  protected readonly podium = computed(() => buildPodium(this.standings()));
+
+  constructor() {
+    if (this.revealPhase() === 'intro') {
+      this.revealTimers.push(
+        setTimeout(() => this.revealPhase.set('leaving'), REVEAL_HOLD_MS),
+        setTimeout(() => this.endReveal(), REVEAL_END_MS),
+      );
+    }
+    this.destroyRef.onDestroy(() => this.clearRevealTimers());
+  }
+
+  protected skipReveal(): void {
+    this.endReveal();
+  }
+
   protected replay(): void {
     this.state.restart();
     void this.router.navigateByUrl('/partie');
@@ -55,6 +85,15 @@ export class Ranking {
   protected goHome(): void {
     this.state.reset();
     void this.router.navigateByUrl('/');
+  }
+
+  private endReveal(): void {
+    this.clearRevealTimers();
+    this.revealPhase.set('done');
+  }
+
+  private clearRevealTimers(): void {
+    this.revealTimers.splice(0).forEach((timer) => clearTimeout(timer));
   }
 
   private namesOf(ids: readonly string[]): string {

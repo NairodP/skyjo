@@ -1,0 +1,12 @@
+@for (piece of pieces; track $index) {
+  <span
+    class="confetti__piece"
+    [class.confetti__piece--round]="piece.round"
+    [style.--confetti-left]="piece.left + '%'"
+    [style.--confetti-delay]="piece.delay + 's'"
+    [style.--confetti-duration]="piece.duration + 's'"
+    [style.--confetti-drift]="piece.drift + 'px'"
+    [style.--confetti-spin]="piece.spin + 'deg'"
+    [style.--confetti-tone]="piece.tone"
+  ></span>
+}

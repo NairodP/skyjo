@@ -1,0 +1,40 @@
+:host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti__piece {
+  position: absolute;
+  top: -1rem;
+  left: var(--confetti-left);
+  width: 0.5rem;
+  height: 0.9rem;
+  border-radius: 2px;
+  background-color: var(--confetti-tone);
+  // `both` : la pièce reste en bas de l'écran une fois tombée, et reste cachée avant son départ.
+  animation: confetti-fall var(--confetti-duration) linear var(--confetti-delay) both;
+}
+
+.confetti__piece--round {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  5% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(var(--confetti-drift), 110vh, 0) rotate(var(--confetti-spin));
+  }
+}
