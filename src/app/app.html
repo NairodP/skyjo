@@ -26,3 +26,19 @@
     <p><a routerLink="/credits">Crédits</a></p>
   </div>
 </footer>
+
+<app-modal-dialog
+  title="Retour à l'accueil ?"
+  [open]="leaveGame.open()"
+  (openChange)="leaveGame.answer(false)"
+>
+  <p>La partie en cours et toutes ses manches seront effacées.</p>
+  <div class="actions">
+    <button type="button" class="btn btn--outline" (click)="leaveGame.answer(false)">
+      Continuer la partie
+    </button>
+    <button type="button" class="btn btn--primary" (click)="leaveGame.answer(true)">
+      Effacer et revenir à l'accueil
+    </button>
+  </div>
+</app-modal-dialog>

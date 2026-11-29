@@ -8,11 +8,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { GAME_RULES } from '../../core/models/game.model';
 import { GameStateService } from '../../core/services/game-state.service';
 import { Icon } from '../../shared/components/icon/icon';
-import { ModalDialog } from '../../shared/components/modal-dialog/modal-dialog';
 import { HistoryDialog } from './history-dialog/history-dialog';
 import { RoundForm, RoundSavedOutcome } from './round-form/round-form';
 
@@ -20,7 +19,7 @@ type GaugeLevel = 'low' | 'mid' | 'high';
 
 @Component({
   selector: 'app-game',
-  imports: [ModalDialog, HistoryDialog, RoundForm, Icon],
+  imports: [HistoryDialog, RoundForm, Icon, RouterLink],
   templateUrl: './game.html',
   styleUrl: './game.scss',
 })
@@ -36,7 +35,6 @@ export class Game {
   protected readonly lastRound = this.state.lastRound;
   protected readonly correcting = signal(false);
   protected readonly historyOpen = signal(false);
-  protected readonly homeConfirmOpen = signal(false);
   protected readonly liveMessage = signal('');
   protected readonly title = computed(() => {
     const last = this.lastRound();
@@ -89,13 +87,6 @@ export class Game {
       return;
     }
     this.focusHeading();
-  }
-
-  // Retour à l'accueil : la partie en cours est effacée après confirmation.
-  protected confirmGoHome(): void {
-    this.homeConfirmOpen.set(false);
-    this.state.reset();
-    void this.router.navigateByUrl('/');
   }
 
   private focusHeading(): void {

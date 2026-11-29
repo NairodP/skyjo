@@ -1,15 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  ActivatedRouteSnapshot,
   CanMatchFn,
   PartialMatchRouteSnapshot,
   provideRouter,
   Route,
   Router,
+  RouterStateSnapshot,
   UrlSegment,
   UrlTree,
 } from '@angular/router';
 import { GameStateService } from '../services/game-state.service';
-import { canMatchGame, canMatchRanking } from './game.guards';
+import { LeaveGameConfirmService } from '../services/leave-game-confirm.service';
+import { canDeactivateGame, canMatchGame, canMatchRanking } from './game.guards';
 
 describe('game guards', () => {
   const route = {} as Route;
@@ -52,5 +55,47 @@ describe('game guards', () => {
 
     expect(run(canMatchGame)).toBe('/classement');
     expect(run(canMatchRanking)).toBe(true);
+  });
+
+  describe('sortie de la saisie', () => {
+    async function leave(url: string): Promise<unknown> {
+      return TestBed.runInInjectionContext(() =>
+        canDeactivateGame(
+          null,
+          {} as ActivatedRouteSnapshot,
+          {} as RouterStateSnapshot,
+          { url } as RouterStateSnapshot,
+        ),
+      );
+    }
+
+    it('laisse la partie en cours quand on quitte vers une autre page', async () => {
+      state.startGame(['Léa', 'Tom']);
+
+      expect(await leave('/regles')).toBe(true);
+      expect(state.status()).toBe('playing');
+    });
+
+    it('garde la partie si l’on annule le retour à l’accueil', async () => {
+      state.startGame(['Léa', 'Tom']);
+      const pending = leave('/');
+      const confirm = TestBed.inject(LeaveGameConfirmService);
+
+      expect(confirm.open()).toBe(true);
+      confirm.answer(false);
+
+      expect(await pending).toBe(false);
+      expect(state.status()).toBe('playing');
+    });
+
+    it('efface la partie après confirmation du retour à l’accueil', async () => {
+      state.startGame(['Léa', 'Tom']);
+      const pending = leave('/');
+
+      TestBed.inject(LeaveGameConfirmService).answer(true);
+
+      expect(await pending).toBe(true);
+      expect(state.status()).toBe('setup');
+    });
   });
 });
