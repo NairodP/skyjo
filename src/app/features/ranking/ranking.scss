@@ -3,15 +3,6 @@
   gap: var(--space-3);
   justify-items: center;
   text-align: center;
-
-  h2 {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin: 0;
-    font-size: var(--font-size-lg);
-    font-weight: 500;
-  }
 }
 
 .winner-message {
@@ -101,22 +92,44 @@
   transform-origin: bottom;
 }
 
-// Les marches montent une à une une fois l'annonce terminée (3e, 2e, puis 1re).
-.podium--rise .podium__block {
-  animation: podium-rise var(--duration-slow) ease-out backwards;
-}
+// Une fois la page affichée, le podium monte (3e, 2e, puis 1re) avec un léger rebond, puis le reste apparaît.
+$podium-start: 0.6s;
+$podium-step: 0.2s;
+$podium-duration: 0.9s;
 
-.podium__step[data-rank='2'] .podium__block {
-  animation-delay: 0.15s;
-}
+.stack--revealed {
+  .podium__block {
+    animation: podium-rise $podium-duration cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+  }
 
-.podium__step[data-rank='1'] .podium__block {
-  animation-delay: 0.3s;
+  .podium__step[data-rank='3'] .podium__block {
+    animation-delay: $podium-start;
+  }
+
+  .podium__step[data-rank='2'] .podium__block {
+    animation-delay: $podium-start + $podium-step;
+  }
+
+  .podium__step[data-rank='1'] .podium__block {
+    animation-delay: $podium-start + 2 * $podium-step;
+  }
+
+  .after-podium {
+    animation: after-podium-enter var(--duration-slow) ease-out backwards;
+    animation-delay: $podium-start + 2 * $podium-step + $podium-duration;
+  }
 }
 
 @keyframes podium-rise {
   from {
     transform: scaleY(0);
+  }
+}
+
+@keyframes after-podium-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
   }
 }
 
@@ -153,21 +166,16 @@
   justify-items: center;
   text-align: center;
 
-  h2 {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin: 0;
-  }
-
   p {
     margin: 0;
   }
 }
 
-.loser__names {
-  font-size: var(--font-size-lg);
-  font-weight: 500;
+.loser__separator {
+  width: min(12rem, 100%);
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--color-border-soft);
 }
 
 .loser__message {
