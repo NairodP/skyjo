@@ -82,7 +82,12 @@
 
 .btn--success {
   background-color: var(--color-success);
+  box-shadow: var(--shadow-sm);
   color: var(--color-on-dark);
+
+  &:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-success) 88%, black);
+  }
 }
 
 .btn--outline {

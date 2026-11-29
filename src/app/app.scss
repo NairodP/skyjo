@@ -50,8 +50,8 @@
 }
 
 .app-footer {
-  border-top: 1px solid var(--color-border-soft);
   padding-block: var(--space-4);
+  background-color: var(--color-success-soft);
   font-size: var(--font-size-sm);
 
   p {

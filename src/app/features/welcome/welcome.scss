@@ -1,11 +1,12 @@
 .welcome {
   display: grid;
   gap: var(--space-5);
-  // Forme organique de l'illustration d'accueil.
+  // Forme organique de l'illustration, et forme plus large et différente en arrière-plan.
   --welcome-blob: 52% 48% 46% 54% / 38% 42% 58% 62%;
+  --welcome-backdrop: 58% 42% 40% 60% / 46% 54% 46% 54%;
 }
 
-// Illustration dans une forme organique, avec une forme décalée en arrière-plan.
+// Illustration détachée du fond par une ombre douce, avec une forme taupe décalée derrière.
 // Le décalage reste dans la page : rien n'est rogné.
 .welcome__visual {
   position: relative;
@@ -21,11 +22,10 @@
   &::before {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: 6% -7% -7% 7%;
     z-index: -1;
-    border-radius: var(--welcome-blob);
-    background-color: var(--color-warning);
-    transform: translate(10%, 7%) rotate(6deg);
+    border-radius: var(--welcome-backdrop);
+    background-color: var(--color-track);
   }
 }
 
@@ -35,6 +35,7 @@
   height: 100%;
   object-fit: cover;
   border-radius: var(--welcome-blob);
+  box-shadow: var(--shadow-md);
 }
 
 .steps {
@@ -61,7 +62,7 @@
   width: 3rem;
   height: 3rem;
   border-radius: 50%;
-  background-color: var(--color-secondary-soft);
-  color: var(--color-secondary);
+  background-color: var(--color-success-soft);
+  color: var(--color-success);
   --icon-size: 1.5rem;
 }

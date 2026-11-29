@@ -32,6 +32,7 @@
   // Teintes dérivées : fonds doux, bordures de cartes, jauges et ombres.
   --color-primary-soft: color-mix(in srgb, var(--color-bordeaux) 9%, var(--color-surface));
   --color-secondary-soft: color-mix(in srgb, var(--color-petrol) 8%, var(--color-surface));
+  --color-success-soft: color-mix(in srgb, var(--color-olive) 14%, var(--color-surface));
   --color-border-soft: color-mix(in srgb, var(--color-taupe) 35%, var(--color-cream));
   --color-track: color-mix(in srgb, var(--color-taupe) 25%, var(--color-cream));
   --color-shadow: color-mix(in srgb, var(--color-petrol) 22%, transparent);

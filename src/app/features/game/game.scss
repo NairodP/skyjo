@@ -46,6 +46,10 @@
   white-space: nowrap;
 }
 
+.score-line--leader .score-line__name app-icon {
+  color: var(--color-success);
+}
+
 .score-line__total {
   font-size: var(--font-size-lg);
   font-variant-numeric: tabular-nums;
