@@ -103,6 +103,39 @@
   }
 }
 
+// Étape conditionnelle affichée dans une modale.
+.positive-step__intro {
+  text-align: center;
+}
+
+.positive-step__field {
+  justify-items: center;
+  text-align: center;
+}
+
+.positive-step__input {
+  max-width: 10rem;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  text-align: center;
+}
+
+.breakdown {
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  line-height: 1.8;
+}
+
+.breakdown__negative {
+  color: var(--color-secondary);
+  font-weight: 600;
+}
+
+.breakdown__positive {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
 // Barre de validation toujours accessible au pouce, collée en bas de l'écran.
 .submit-bar {
   position: sticky;

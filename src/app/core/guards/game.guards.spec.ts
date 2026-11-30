@@ -35,7 +35,7 @@ describe('game guards', () => {
 
   function finishGame(): void {
     state.startGame(['Léa', 'Tom']);
-    state.addRound('p1', { p1: 100, p2: 0 });
+    state.addRound('p1', { p1: 100, p2: 0 }, 100);
   }
 
   it('bloque la saisie et le classement sans partie', () => {

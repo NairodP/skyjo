@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { GameState, GameStatus, Round, ScoreByPlayer } from '../models/game.model';
-import { computeTotals, getLoserIds, getWinnerIds, isGameOver } from '../logic/scoring';
+import { computeTotals, getLoserIds, getWinnerIds, isDoubled, isGameOver } from '../logic/scoring';
 import {
   normalizePlayerName,
   playerNameKey,
@@ -69,34 +69,30 @@ export class GameStateService {
     return [];
   }
 
-  addRound(endedBy: string, scores: ScoreByPlayer): RoundIssue[] {
+  addRound(endedBy: string, scores: ScoreByPlayer, endedByPositive?: number): RoundIssue[] {
     if (this.status() !== 'playing') {
       throw new Error('Aucune partie en cours : impossible d’ajouter une manche.');
     }
-    const issues = validateRound(this.playerIds(), endedBy, scores);
+    const issues = validateRound(this.playerIds(), endedBy, scores, endedByPositive);
     if (issues.length > 0) {
       return issues;
     }
-    const round: Round = {
-      number: this.rounds().length + 1,
-      endedBy,
-      scores: this.toScoreMap(scores),
-    };
+    const round = this.toRound(this.rounds().length + 1, endedBy, scores, endedByPositive);
     this.commit({ players: this.players(), rounds: [...this.rounds(), round] });
     return [];
   }
 
   // Remplace la dernière manche ; le statut est recalculé, donc une correction peut relancer la partie.
-  updateLastRound(endedBy: string, scores: ScoreByPlayer): RoundIssue[] {
+  updateLastRound(endedBy: string, scores: ScoreByPlayer, endedByPositive?: number): RoundIssue[] {
     const last = this.lastRound();
     if (!last) {
       throw new Error('Aucune manche à corriger.');
     }
-    const issues = validateRound(this.playerIds(), endedBy, scores);
+    const issues = validateRound(this.playerIds(), endedBy, scores, endedByPositive);
     if (issues.length > 0) {
       return issues;
     }
-    const corrected: Round = { number: last.number, endedBy, scores: this.toScoreMap(scores) };
+    const corrected = this.toRound(last.number, endedBy, scores, endedByPositive);
     this.commit({
       players: this.players(),
       rounds: [...this.rounds().slice(0, -1), corrected],
@@ -125,5 +121,20 @@ export class GameStateService {
 
   private toScoreMap(scores: ScoreByPlayer): ScoreByPlayer {
     return Object.fromEntries(this.playerIds().map((playerId) => [playerId, scores[playerId]]));
+  }
+
+  // Le total positif n'est conservé que si la manche est doublée.
+  private toRound(
+    number: number,
+    endedBy: string,
+    scores: ScoreByPlayer,
+    endedByPositive: number | undefined,
+  ): Round {
+    const roundScores = this.toScoreMap(scores);
+    const round: Round = { number, endedBy, scores: roundScores };
+    if (endedByPositive !== undefined && isDoubled(endedBy, roundScores)) {
+      return { ...round, endedByPositive };
+    }
+    return round;
   }
 }

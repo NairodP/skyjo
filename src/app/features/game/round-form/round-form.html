@@ -47,7 +47,9 @@
             <select
               class="field__control"
               [id]="'score-' + player.id"
-              [attr.aria-describedby]="doubled() && endedBy() === player.id ? 'doubled-note' : null"
+              [attr.aria-describedby]="
+                doubled() && !showPositiveStep() && endedBy() === player.id ? 'doubled-note' : null
+              "
               (change)="setScore(player.id, $event)"
             >
               @for (value of scoreOptions; track value) {
@@ -65,20 +67,20 @@
     }
   </fieldset>
 
-  @if (doublingNote(); as note) {
+  @if (doubled() && !showPositiveStep()) {
     <p class="note" id="doubled-note">
       <app-icon name="info" />
       <span>
-        Doublement automatique : les points de {{ note.name }} seront doublés ({{ note.points }} →
-        {{ note.doubledPoints }}).
+        Doublement automatique : seuls les points positifs de {{ doublingName() }} seront doublés.
+        Son total de points positifs vous sera demandé à la validation.
       </span>
     </p>
-  } @else {
+  } @else if (!doubled()) {
     <p class="note">
       <app-icon name="info" />
       <span>
         Ne doublez pas vous-même les points : si la personne qui termine la manche n'a pas
-        strictement le plus petit score, l'application double ses points automatiquement.
+        strictement le plus petit score, l'application double automatiquement ses points positifs.
       </span>
     </p>
   }
@@ -86,7 +88,54 @@
   <div class="submit-bar">
     <button type="submit" class="btn btn--primary">
       <app-icon name="check" />
-      {{ mode() === 'correction' ? 'Valider la correction' : 'Valider la manche' }}
+      {{ submitLabel() }}
     </button>
   </div>
 </form>
+
+<app-modal-dialog [title]="'Points positifs de ' + doublingName()" [(open)]="positiveStepOpen">
+  <form id="positive-form" class="stack" novalidate (submit)="onPositiveSubmit($event)">
+    <p class="positive-step__intro">
+      {{ doublingName() }} n'a pas le plus petit score de la manche : seuls ses points positifs sont
+      doublés. Indiquez le total de ses points positifs (au moins {{ positiveMin() }}).
+    </p>
+    <div class="field positive-step__field">
+      <label class="field__label" for="positive-total">Total des points positifs</label>
+      <input
+        id="positive-total"
+        #positiveInput
+        class="field__control positive-step__input"
+        type="number"
+        inputmode="numeric"
+        step="1"
+        [min]="positiveMin()"
+        [value]="positiveTotal() ?? ''"
+        [attr.aria-invalid]="positiveError() ? 'true' : null"
+        [attr.aria-describedby]="positiveError() ? 'positive-total-error' : null"
+        (input)="setPositiveTotal($event)"
+      />
+      @if (positiveError(); as message) {
+        <p class="field__error" id="positive-total-error">{{ message }}</p>
+      }
+    </div>
+    @if (breakdown(); as detail) {
+      <p class="breakdown" aria-live="polite">
+        <span class="breakdown__negative">{{ detail.negatives }}</span>
+        +
+        <span class="breakdown__positive">{{ detail.positives }}</span>
+        = {{ detail.score }}
+        <br />
+        Score final : 2 × {{ detail.positives }} = <strong>{{ detail.final }} points</strong>.
+      </p>
+    }
+    <div class="actions">
+      <button type="submit" class="btn btn--primary">
+        <app-icon name="check" />
+        {{ saveLabel() }}
+      </button>
+      <button type="button" class="btn btn--outline" (click)="closePositiveStep()">
+        Modifier les scores
+      </button>
+    </div>
+  </form>
+</app-modal-dialog>

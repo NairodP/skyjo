@@ -9,22 +9,29 @@
     <h2 id="rules-double"><app-icon name="info" />Doublement automatique</h2>
     <p>
       Si la personne qui termine la manche n'a pas strictement le plus petit score de la manche, ses
-      points sont doublés. Il suffit qu'un autre joueur ait un score égal ou inférieur pour que le
-      doublement s'applique.
+      <strong>points positifs</strong> sont doublés. Il suffit qu'un autre joueur ait un score égal
+      ou inférieur pour que le doublement s'applique.
     </p>
     <div class="example">
       <p class="example__title">Exemple</p>
-      <p>Léa termine la manche avec 10 points, Tom a 4 points.</p>
+      <p>Léa termine la manche avec 8 points, et Tom a 4 points.</p>
       <p class="example__result">
-        <span class="example__score">10</span>
-        <span aria-hidden="true">→</span>
-        <span class="sr-only">devient</span>
-        <span class="example__score example__score--doubled">20</span>
-        <span class="tag" aria-hidden="true">×2</span>
+        <span class="example__negative">-2</span>
+        <span aria-hidden="true">+</span>
+        <span class="example__positive">10</span>
+        <span>= 8</span>
       </p>
-      <p>Léa n'a pas le plus petit score : ses 10 points deviennent 20.</p>
+      <p>
+        Seuls les points positifs sont doublés : score final 2 × 10 = <strong>20</strong>. Les
+        points négatifs ne sont pas pris en compte.
+      </p>
     </div>
-    <p><strong>Vous saisissez toujours le score réel : l'application double pour vous.</strong></p>
+    <p>
+      <strong
+        >Vous saisissez toujours le score réel : l'application double pour vous les points positifs
+        uniquement.</strong
+      >
+    </p>
   </section>
 
   <ol class="rules-list">

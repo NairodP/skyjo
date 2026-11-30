@@ -49,9 +49,9 @@
     @if (hasLoser()) {
       <h2 id="loser-title" class="sr-only">{{ hasSeveralLosers() ? 'Perdants' : 'Perdant' }}</h2>
       <p class="loser__message">
-        {{ loserNames() }}, la prochaine fois sera (peut-être) la bonne ! L'important est de
+        {{ loserNames() }}, la prochaine fois sera <em>peut-être</em> la bonne ! L'important est de
         participer.
-        <em>Oui c'est une phrase de perdant.</em>
+        <em>Oui c'est une phrase de perdant... ou d'optimiste :)</em>
       </p>
     } @else {
       <h2 id="loser-title" class="sr-only">Perdant</h2>

@@ -3,6 +3,17 @@ import { provideRouter } from '@angular/router';
 import { GameStateService } from '../../../core/services/game-state.service';
 import { RoundForm } from './round-form';
 
+// L'environnement de test n'implémente pas <dialog> : on simule l'attribut open.
+if (!HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+    this.removeAttribute('open');
+    this.dispatchEvent(new Event('close'));
+  };
+}
+
 describe('RoundForm', () => {
   let fixture: ComponentFixture<RoundForm>;
   let root: HTMLElement;
@@ -47,6 +58,13 @@ describe('RoundForm', () => {
     fixture.detectChanges();
   }
 
+  function submitPositive(): void {
+    root
+      .querySelector<HTMLFormElement>('#positive-form')
+      ?.dispatchEvent(new Event('submit', { cancelable: true }));
+    fixture.detectChanges();
+  }
+
   it('demande de choisir le joueur qui termine la manche avant de valider', () => {
     submit();
 
@@ -74,5 +92,41 @@ describe('RoundForm', () => {
     expect(state.rounds().length).toBe(1);
     expect(state.rounds()[0]?.scores['p2']).toBe(4);
     expect(outcomes).toEqual(['added']);
+  });
+
+  it('ouvre l’étape des points positifs au premier envoi puis enregistre le total saisi', () => {
+    chooseEnder('p1');
+    setScore('p1', 8);
+    setScore('p2', 4);
+    submit();
+
+    expect(state.rounds()).toEqual([]);
+    const input = root.querySelector<HTMLInputElement>('#positive-total');
+    expect(input).not.toBeNull();
+
+    input!.value = '10';
+    input!.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(root.querySelector('.breakdown')?.textContent).toContain('2 × 10');
+
+    submitPositive();
+
+    expect(state.rounds()[0]?.endedByPositive).toBe(10);
+    expect(state.totals()).toEqual({ p1: 20, p2: 4 });
+  });
+
+  it('refuse un total de points positifs inférieur au score du joueur qui termine', () => {
+    chooseEnder('p1');
+    setScore('p1', 8);
+    setScore('p2', 4);
+    submit();
+
+    const input = root.querySelector<HTMLInputElement>('#positive-total');
+    input!.value = '5';
+    input!.dispatchEvent(new Event('input'));
+    submitPositive();
+
+    expect(state.rounds()).toEqual([]);
+    expect(root.querySelector('#positive-total-error')?.textContent).toContain('au moins 8');
   });
 });

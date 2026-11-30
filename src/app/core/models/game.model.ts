@@ -7,6 +7,8 @@ export interface Round {
   readonly number: number;
   readonly endedBy: string;
   readonly scores: ScoreByPlayer;
+  // Total des points positifs du joueur qui termine, renseigné seulement quand la manche est doublée.
+  readonly endedByPositive?: number;
 }
 
 export interface GameState {

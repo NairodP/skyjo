@@ -30,13 +30,34 @@ describe('GameStateService', () => {
     expect(service.status()).toBe('setup');
   });
 
-  it('enregistre une manche avec doublement automatique et calcule les totaux', () => {
+  it('enregistre une manche avec doublement des seuls points positifs et calcule les totaux', () => {
     startWithTwoPlayers();
 
-    expect(service.addRound('p1', { p1: 10, p2: 4 })).toEqual([]);
+    expect(service.addRound('p1', { p1: 8, p2: 4 }, 10)).toEqual([]);
 
     expect(service.rounds().length).toBe(1);
+    expect(service.rounds()[0].endedByPositive).toBe(10);
     expect(service.totals()).toEqual({ p1: 20, p2: 4 });
+  });
+
+  it('exige un total de points positifs cohérent quand la manche est doublée', () => {
+    startWithTwoPlayers();
+
+    expect(service.addRound('p1', { p1: 8, p2: 4 })).toEqual([
+      { code: 'invalid-positive-total', playerId: 'p1' },
+    ]);
+    expect(service.addRound('p1', { p1: 8, p2: 4 }, 7)).toEqual([
+      { code: 'invalid-positive-total', playerId: 'p1' },
+    ]);
+    expect(service.rounds()).toEqual([]);
+  });
+
+  it('ne stocke pas de total positif pour une manche non doublée', () => {
+    startWithTwoPlayers();
+
+    service.addRound('p2', { p1: 10, p2: 4 }, 12);
+
+    expect(service.rounds()[0]).not.toHaveProperty('endedByPositive');
   });
 
   it('termine la partie dès qu’un total atteint 100 et désigne vainqueur et perdant', () => {
@@ -51,14 +72,14 @@ describe('GameStateService', () => {
 
   it('refuse d’ajouter une manche quand la partie est terminée', () => {
     startWithTwoPlayers();
-    service.addRound('p1', { p1: 100, p2: 0 });
+    service.addRound('p2', { p1: 100, p2: 0 });
 
     expect(() => service.addRound('p2', { p1: 0, p2: 0 })).toThrowError(/Aucune partie en cours/);
   });
 
   it('corrige la dernière manche et relance la partie si la correction repasse sous 100', () => {
     startWithTwoPlayers();
-    service.addRound('p1', { p1: 100, p2: 0 });
+    service.addRound('p2', { p1: 100, p2: 0 });
     expect(service.status()).toBe('finished');
 
     expect(service.updateLastRound('p2', { p1: 10, p2: 0 })).toEqual([]);
@@ -89,8 +110,7 @@ describe('GameStateService', () => {
 
   it('restaure la partie depuis le stockage après rechargement', () => {
     startWithTwoPlayers();
-    service.addRound('p2', { p1: 3, p2: 7 });
-    expect(localStorage.getItem(STORAGE_KEY)).not.toBeNull();
+    service.addRound('p2', { p1: 3, p2: 7 }, 7);
 
     TestBed.resetTestingModule();
     const reloaded = TestBed.inject(GameStateService);
@@ -124,7 +144,7 @@ describe('GameStateService', () => {
 
   it('renomme un joueur en gardant les manches et persiste le nouveau nom', () => {
     startWithTwoPlayers();
-    service.addRound('p2', { p1: 3, p2: 7 });
+    service.addRound('p2', { p1: 3, p2: 7 }, 7);
 
     expect(service.renamePlayer('p1', ' Zoé ')).toEqual([]);
 

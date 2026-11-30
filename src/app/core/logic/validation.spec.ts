@@ -41,7 +41,30 @@ describe('validation', () => {
     });
 
     it('accepte les bornes −50 et 100', () => {
-      expect(validateRound(['p1', 'p2'], 'p2', { p1: -50, p2: 100 })).toEqual([]);
+      expect(validateRound(['p1', 'p2'], 'p2', { p1: -50, p2: 100 }, 100)).toEqual([]);
+    });
+
+    it('exige un total positif pour une manche doublée', () => {
+      expect(validateRound(['p1', 'p2'], 'p1', { p1: 8, p2: 4 })).toEqual([
+        { code: 'invalid-positive-total', playerId: 'p1' },
+      ]);
+    });
+
+    it('refuse un total positif inférieur au score du joueur qui termine ou non entier', () => {
+      expect(validateRound(['p1', 'p2'], 'p1', { p1: 8, p2: 4 }, 7)).toEqual([
+        { code: 'invalid-positive-total', playerId: 'p1' },
+      ]);
+      expect(validateRound(['p1', 'p2'], 'p1', { p1: 8, p2: 4 }, 8.5)).toEqual([
+        { code: 'invalid-positive-total', playerId: 'p1' },
+      ]);
+    });
+
+    it('accepte un total positif égal au score quand il n’y a aucun négatif', () => {
+      expect(validateRound(['p1', 'p2'], 'p1', { p1: 8, p2: 4 }, 8)).toEqual([]);
+    });
+
+    it('ne demande pas de total positif quand la manche n’est pas doublée', () => {
+      expect(validateRound(['p1', 'p2'], 'p1', { p1: 4, p2: 8 })).toEqual([]);
     });
   });
 });

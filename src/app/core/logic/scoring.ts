@@ -5,19 +5,32 @@ export type Totals = Readonly<Record<string, number>>;
 
 // Doublement si un autre joueur a un score inférieur ou égal à celui du joueur qui termine :
 // pour éviter le doublement, il faut avoir strictement le plus petit score.
-export function isRoundDoubled(round: Round): boolean {
-  const endersScore = round.scores[round.endedBy];
-  return Object.entries(round.scores).some(
-    ([playerId, points]) => playerId !== round.endedBy && points <= endersScore,
+export function isDoubled(endedBy: string, scores: ScoreByPlayer): boolean {
+  const endersScore = scores[endedBy];
+  return Object.entries(scores).some(
+    ([playerId, points]) => playerId !== endedBy && points <= endersScore,
   );
 }
 
+export function isRoundDoubled(round: Round): boolean {
+  return isDoubled(round.endedBy, round.scores);
+}
+
+// Doublement : score final = 2 × points positifs ; les points négatifs ne comptent pas.
+// Sans total positif renseigné (manches anciennes), le score entier est doublé.
+export function getEnderFinalPoints(round: Round): number {
+  const score = round.scores[round.endedBy];
+  if (!isRoundDoubled(round)) {
+    return score;
+  }
+  return 2 * (round.endedByPositive ?? score);
+}
+
 export function getRoundPoints(round: Round): ScoreByPlayer {
-  const factor = isRoundDoubled(round) ? 2 : 1;
   return Object.fromEntries(
     Object.entries(round.scores).map(([playerId, points]) => [
       playerId,
-      playerId === round.endedBy ? points * factor : points,
+      playerId === round.endedBy ? getEnderFinalPoints(round) : points,
     ]),
   );
 }

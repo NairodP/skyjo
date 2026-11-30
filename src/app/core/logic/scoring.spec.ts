@@ -42,6 +42,19 @@ describe('scoring', () => {
 
       expect(getRoundPoints(r)).toEqual({ p1: 6, p2: -4 });
     });
+
+    it('ne double que les points positifs quand le total positif est renseigné', () => {
+      const r: Round = { number: 1, endedBy: 'p1', scores: { p1: 8, p2: -2 }, endedByPositive: 10 };
+
+      expect(isRoundDoubled(r)).toBe(true);
+      expect(getRoundPoints(r)).toEqual({ p1: 20, p2: -2 });
+    });
+
+    it('garde le doublement historique quand le total positif n’est pas stocké', () => {
+      const r = round('p1', { p1: 8, p2: -2 });
+
+      expect(getRoundPoints(r)).toEqual({ p1: 16, p2: -2 });
+    });
   });
 
   describe('totaux et fin de partie', () => {

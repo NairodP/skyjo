@@ -1,4 +1,5 @@
 import { GAME_RULES, ScoreByPlayer } from '../models/game.model';
+import { isDoubled } from './scoring';
 
 export type PlayerNameIssueCode = 'too-few' | 'too-many' | 'empty' | 'duplicate';
 
@@ -7,7 +8,7 @@ export interface PlayerNameIssue {
   readonly index?: number;
 }
 
-export type RoundIssueCode = 'missing-ender' | 'invalid-score';
+export type RoundIssueCode = 'missing-ender' | 'invalid-score' | 'invalid-positive-total';
 
 export interface RoundIssue {
   readonly code: RoundIssueCode;
@@ -56,10 +57,16 @@ export function isValidScore(value: unknown): value is number {
   );
 }
 
+// Le total positif ne peut pas être inférieur au score (les négatifs ne font que le baisser) ni à zéro.
+export function isValidPositiveTotal(value: unknown, endersScore: number): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= Math.max(0, endersScore);
+}
+
 export function validateRound(
   playerIds: readonly string[],
   endedBy: string,
   scores: ScoreByPlayer,
+  endedByPositive?: number,
 ): RoundIssue[] {
   const issues: RoundIssue[] = [];
   if (!playerIds.includes(endedBy)) {
@@ -69,6 +76,13 @@ export function validateRound(
     if (!isValidScore(scores[playerId])) {
       issues.push({ code: 'invalid-score', playerId });
     }
+  }
+  if (
+    issues.length === 0 &&
+    isDoubled(endedBy, scores) &&
+    !isValidPositiveTotal(endedByPositive, scores[endedBy])
+  ) {
+    issues.push({ code: 'invalid-positive-total', playerId: endedBy });
   }
   return issues;
 }
