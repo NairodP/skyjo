@@ -108,16 +108,47 @@ a {
   text-underline-offset: 0.2em;
 }
 
-// Les pages arrivent en douceur ; désactivé par la règle prefers-reduced-motion plus bas.
-router-outlet + * {
-  display: block;
-  animation: page-enter var(--duration-base) ease-out;
+// Transition entre pages (View Transitions API) : l'ancienne page s'efface sur place pendant que
+// la nouvelle apparaît en remontant légèrement. L'en-tête et le pied de page sont nommés à part :
+// ils restent stables et le pied de page glisse vers sa nouvelle position.
+// Sans cette API, les pages arrivent simplement en fondu (repli ci-dessous).
+::view-transition-group(*) {
+  animation-duration: 0.2s;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+::view-transition-old(root) {
+  animation: page-leave 0.2s linear both;
+}
+
+::view-transition-new(root) {
+  animation: page-arrive 0.2s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+@keyframes page-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
 }
 
 @keyframes page-enter {
   from {
     opacity: 0;
     transform: translateY(0.5rem);
+  }
+}
+
+@supports not (view-transition-name: none) {
+  router-outlet + * {
+    display: block;
+    animation: page-enter var(--duration-base) ease-out;
   }
 }
 

@@ -7,6 +7,8 @@
 }
 
 .rule {
+  text-align: center;
+
   h2 {
     display: flex;
     align-items: center;
@@ -17,6 +19,7 @@
 
   p {
     margin: 0 0 var(--space-2);
+    text-wrap: balance;
 
     &:last-child {
       margin-bottom: 0;
@@ -83,7 +86,7 @@
   column-gap: var(--space-4);
   align-items: center;
   padding: var(--space-3) var(--space-4);
-  text-align: left;
+  text-align: center;
 
   dt {
     grid-column: 1;
